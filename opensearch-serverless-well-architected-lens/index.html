@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amazon OpenSearch Serverless Well-Architected Lens</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.7; color: #1e293b; }
+    a { color: #2563eb; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    h1 { font-size: 1.9rem; font-weight: 700; color: #0f172a; margin-bottom: 1rem; }
+    h2 { font-size: 1.35rem; font-weight: 700; color: #1e293b; margin: 2rem 0 0.75rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.4rem; }
+    h3 { font-size: 1.1rem; font-weight: 600; color: #334155; margin: 1.5rem 0 0.5rem; }
+    p { margin-bottom: 0.9rem; }
+    ul, ol { margin: 0.5rem 0 0.9rem 1.5rem; }
+    li { margin-bottom: 0.3rem; }
+    code { font-family: 'Menlo', 'Consolas', monospace; font-size: 0.85em; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 3px; padding: 0.1em 0.35em; color: #0f172a; }
+    strong { font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem; font-size: 0.9rem; }
+    th { background: #1e40af; color: #fff; padding: 0.6rem 0.8rem; text-align: left; font-weight: 600; }
+    td { padding: 0.55rem 0.8rem; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    tr:hover td { background: #eff6ff; }
+    #topbar { position: fixed; top: 0; left: 0; right: 0; height: 48px; background: #1e40af; color: #fff; display: flex; align-items: center; padding: 0 1.5rem; z-index: 100; font-size: 0.9rem; font-weight: 500; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    #topbar-title { opacity: 0.7; margin-right: 0.5rem; white-space: nowrap; }
+    #topbar-section { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #layout { display: flex; margin-top: 48px; }
+    #sidebar { position: fixed; top: 48px; left: 0; width: 230px; height: calc(100vh - 48px); overflow-y: auto; background: #fff; border-right: 1px solid #e2e8f0; padding: 1rem 0; z-index: 90; }
+    #sidebar h4 { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; padding: 0.5rem 1rem 0.25rem; margin-top: 0.5rem; }
+    #sidebar a { display: block; padding: 0.35rem 1rem; font-size: 0.82rem; color: #475569; border-left: 3px solid transparent; transition: all 0.15s; line-height: 1.4; }
+    #sidebar a:hover { color: #1e40af; background: #eff6ff; border-left-color: #93c5fd; text-decoration: none; }
+    #sidebar a.active { color: #1e40af; background: #eff6ff; border-left-color: #1e40af; font-weight: 600; }
+    #content { margin-left: 230px; padding: 2rem 2.5rem 4rem; max-width: 1100px; width: 100%; }
+    section { margin-bottom: 3rem; }
+    .accordion-card { border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 0.75rem; overflow: hidden; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .accordion-header { display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 1.1rem; cursor: pointer; user-select: none; background: #fff; transition: background 0.15s; gap: 0.75rem; }
+    .accordion-header:hover { background: #f8fafc; }
+    .accordion-header-left { display: flex; align-items: center; gap: 0.6rem; flex: 1; min-width: 0; }
+    .accordion-title { font-weight: 600; font-size: 0.95rem; color: #1e293b; }
+    .accordion-chevron { font-size: 0.75rem; color: #94a3b8; transition: transform 0.2s; flex-shrink: 0; }
+    .accordion-card.open .accordion-chevron { transform: rotate(180deg); }
+    .accordion-body { display: none; padding: 1rem 1.25rem 1.25rem; border-top: 1px solid #e2e8f0; background: #fafafa; }
+    .accordion-card.open .accordion-body { display: block; }
+    .risk-badge { display: inline-block; padding: 0.15em 0.6em; border-radius: 999px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; flex-shrink: 0; }
+    .risk-high { background: #fee2e2; color: #dc2626; }
+    .risk-medium { background: #fef3c7; color: #d97706; }
+    .risk-low { background: #dcfce7; color: #16a34a; }
+    .anti-patterns { background: #fef2f2; border-left: 4px solid #991b1b; border-radius: 0 6px 6px 0; padding: 1rem 1.25rem; margin: 1rem 0; }
+    .anti-patterns ul { margin-left: 1.25rem; }
+    .anti-patterns li { margin-bottom: 0.6rem; }
+    .section-intro { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .pillar-badge { display: inline-block; background: #1e40af; color: #fff; font-size: 0.72rem; font-weight: 700; padding: 0.2em 0.7em; border-radius: 4px; margin-bottom: 0.5rem; letter-spacing: 0.04em; text-transform: uppercase; }
+    @media (max-width: 768px) {
+      #sidebar { transform: translateX(-100%); }
+      #content { margin-left: 0; padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="topbar">
+  <span id="topbar-title">AOSS Well-Architected Lens &rsaquo;</span>
+  <span id="topbar-section">Introduction</span>
+</div>
+
+<div id="layout">
+  <nav id="sidebar">
+    <h4>Overview</h4>
+    <a href="#intro">Introduction</a>
+    <h4>Pillars</h4>
+    <a href="#pillar-01">01 &#8211; Operational Excellence</a>
+    <a href="#pillar-02">02 &#8211; Security</a>
+    <a href="#pillar-03">03 &#8211; Reliability</a>
+    <a href="#pillar-04">04 &#8211; Performance Efficiency</a>
+    <a href="#pillar-05">05 &#8211; Cost Optimization</a>
+    <a href="#pillar-06">06 &#8211; Sustainability</a>
+    <h4>Reference</h4>
+    <a href="#glossary">Glossary</a>
+    <a href="#sources">Sources</a>
+  </nav>
+
+  <main id="content">
+
+<!-- ============================================================ INTRO -->
+<section id="intro">
+  <h1>Amazon OpenSearch Serverless Well-Architected Lens</h1>
+  <div class="section-intro">
+    <p>Amazon OpenSearch Serverless (AOSS) is a serverless deployment option for Amazon OpenSearch Service that removes cluster management and scales compute automatically via OpenSearch Compute Units (OCUs). This lens applies the six pillars of the AWS Well-Architected Framework to AOSS-specific behaviors, constraints, and capabilities: OCU-based scaling, immutable collection types, IAM-based data access policies, automatic multi-AZ replication, and OCU-hour pricing with no Reserved Instance option. The primary audience is cloud architects, security engineers, reliability engineers, and cost engineers who operate AOSS workloads or are evaluating a migration from Amazon OpenSearch Service (provisioned) to AOSS.</p>
+  </div>
+
+  <h2>Pillars</h2>
+  <table>
+    <thead><tr><th>Pillar</th><th>Focus</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#pillar-01">01 &#8211; Operational Excellence</a></td><td>OCU and health monitoring, data lifecycle, IaC, audit, runbooks, and migration readiness</td></tr>
+      <tr><td><a href="#pillar-02">02 &#8211; Security</a></td><td>Encryption, network isolation, data access policies, IAM least privilege, and SAML</td></tr>
+      <tr><td><a href="#pillar-03">03 &#8211; Reliability</a></td><td>Collection type selection, redundancy, backup/restore, retry logic, and ingestion resilience</td></tr>
+      <tr><td><a href="#pillar-04">04 &#8211; Performance Efficiency</a></td><td>OCU sizing, index mapping design, k-NN tuning, query optimization, and cold start</td></tr>
+      <tr><td><a href="#pillar-05">05 &#8211; Cost Optimization</a></td><td>OCU cost tracking, redundancy cost impact, Collection Groups, Savings Plans, and collection design</td></tr>
+      <tr><td><a href="#pillar-06">06 &#8211; Sustainability</a></td><td>Query efficiency, data lifecycle, vector quantization, idle resources, and binary storage</td></tr>
+    </tbody>
+  </table>
+</section>
+
+
+<!-- ============================================================ PILLAR 01 -->
+<section id="pillar-01">
+  <div class="pillar-badge">Pillar 01</div>
+  <h1>Operational Excellence</h1>
+  <div class="section-intro">
+    <p>This pillar covers the operational practices required to run Amazon OpenSearch Serverless (AOSS) workloads reliably. AOSS removes cluster topology management entirely, shifting operational responsibility to eight sub-domains: capacity observability (monitoring <code>SearchOCU</code> and <code>IndexingOCU</code> against account-level limits), health observability (tracking error rates and HTTP status codes at the collection level), data lifecycle (configuring native retention policies for time series collections), infrastructure as code (managing all AOSS resources through IaC rather than the console), audit trail configuration (enabling CloudTrail data events where required), runbook readiness (documenting procedures for OCU limit increases, collection recovery, and access policy remediation), migration readiness (assessing ISM replacement, FGAC rewrite, snapshot limitations, and collection type selection before cutover), and vector operations consistency (pinning embedding model versions across ingestion and query pipelines).</p>
+  </div>
+
+  <h2>Design Principles</h2>
+  <ul>
+    <li>Monitor OCU capacity using <code>SearchOCU</code> and <code>IndexingOCU</code> in the <code>AWS/AOSS</code> CloudWatch namespace; there are no node or cluster health metrics.</li>
+    <li>Monitor collection health using <code>SearchRequestErrors</code>, <code>IngestionRequestErrors</code>, and HTTP 4xx/5xx metrics; error rates indicate operational failures distinct from capacity exhaustion.</li>
+    <li>Manage data lifecycle for time series collections using AOSS native data lifecycle policies (24 hours to 3,650 days); AOSS does not support Index State Management (ISM).</li>
+    <li>Automate all AOSS resource creation via IaC; console-created resources cannot be audited or reproduced reliably.</li>
+    <li>Verify that a CloudTrail trail is active in each region; management events are logged by default, but data events require explicit configuration.</li>
+    <li>Define runbooks for OCU limit increases, collection deletion recovery, and data access policy misconfiguration before going to production.</li>
+    <li>Pin embedding model versions in both ingestion and query pipelines; deploy version changes to both simultaneously.</li>
+  </ul>
+
+  <h2>Provisioned vs. Serverless Contrast</h2>
+  <table>
+    <thead><tr><th>Feature/Behavior</th><th>Amazon OpenSearch Service (Provisioned)</th><th>Amazon OpenSearch Serverless</th></tr></thead>
+    <tbody>
+      <tr><td>Cluster health monitoring</td><td>Track ClusterStatus.red/yellow, JVMMemoryPressure, and node-level metrics via CloudWatch</td><td>Monitor <code>SearchOCU</code> and <code>IndexingOCU</code> in the <code>AWS/AOSS</code> namespace; no node or cluster health metrics exist (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/monitoring-cloudwatch.html" target="_blank" rel="noopener noreferrer">AOSS CloudWatch metrics</a>)</td></tr>
+      <tr><td>Index lifecycle management</td><td>ISM policies are natively supported and configurable per index</td><td>ISM is not supported. For time series collections, use AOSS native data lifecycle policies (<code>MinIndexRetention</code>, 24h to 3,650d). For search and vector search collections, manage lifecycle via EventBridge and Lambda. (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-lifecycle.html" target="_blank" rel="noopener noreferrer">AOSS data lifecycle policies</a>)</td></tr>
+      <tr><td>Deployment topology</td><td>Operator configures instance types, AZ count, dedicated master nodes, UltraWarm/Cold tiers</td><td>No topology to configure; AWS manages all infrastructure automatically (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-overview.html" target="_blank" rel="noopener noreferrer">AOSS overview</a>)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Review Questions</h2>
+
+  <!-- RQ1 -->
+  <div class="accordion-card" id="p01-rq1">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-high">High</span>
+        <span class="accordion-title">RQ1: OCU Capacity Monitoring</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>AOSS scales OCUs automatically, but each AWS account has a configurable maximum: 10 OCUs each for indexing and search by default, with an absolute service limit of 1,700 OCUs each. When <code>SearchOCU</code> or <code>IndexingOCU</code> approaches the configured account-level maximum, new requests may be throttled. Without CloudWatch alarms on these metrics, you have no advance warning before throttling begins.</p>
+      <p><strong>Risk Level: High</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Create CloudWatch alarms on <code>SearchOCU</code> and <code>IndexingOCU</code> in the <code>AWS/AOSS</code> namespace set to alert at 80% of the configured account-level maximum. (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/monitoring-cloudwatch.html" target="_blank" rel="noopener noreferrer">AOSS CloudWatch metrics</a>)</li>
+        <li>Review the current account-level OCU maximum in the Service Quotas console and request an increase before workloads approach the limit. (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-scaling.html" target="_blank" rel="noopener noreferrer">AOSS scaling limits</a>)</li>
+        <li>Use CloudWatch dashboards to visualize <code>SearchOCU</code> and <code>IndexingOCU</code> trends over time, enabling capacity planning before limits are reached. (<a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Dashboards.html" target="_blank" rel="noopener noreferrer">CloudWatch dashboards</a>)</li>
+        <li>Set separate alarms for indexing and search OCUs; the two pools scale independently and may exhaust at different rates. (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-scaling.html" target="_blank" rel="noopener noreferrer">AOSS scaling</a>)</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>If no alarms exist, create CloudWatch alarms on <code>SearchOCU</code> and <code>IndexingOCU</code> with a threshold at 80% of the configured maximum. (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/monitoring-cloudwatch.html" target="_blank" rel="noopener noreferrer">AOSS CloudWatch metrics</a>)</li>
+        <li>If the account-level maximum is at the default of 10 OCUs and production workloads are growing, submit a Service Quotas increase request before the limit is reached. (<a href="https://docs.aws.amazon.com/servicequotas/latest/userguide/request-quota-increase.html" target="_blank" rel="noopener noreferrer">Service Quotas console</a>)</li>
+        <li>If OCU consumption is consistently near the maximum, evaluate whether workload separation into distinct collections would distribute OCU demand. (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-scaling.html" target="_blank" rel="noopener noreferrer">AOSS scaling</a>)</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ2 -->
+  <div class="accordion-card" id="p01-rq2">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ2: Collection Health Monitoring</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>OCU metrics measure capacity consumption, not request success. A collection can operate well within OCU limits while returning elevated error rates due to malformed queries, data access policy misconfigurations, or ingestion schema violations. <code>SearchRequestErrors</code>, <code>IngestionRequestErrors</code>, and HTTP 4xx/5xx metrics in the <code>AWS/AOSS</code> namespace capture these failure modes independently of capacity.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Create CloudWatch alarms on <code>SearchRequestErrors</code> and <code>IngestionRequestErrors</code> in the <code>AWS/AOSS</code> namespace to detect operational failures separate from capacity exhaustion. (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/monitoring-cloudwatch.html" target="_blank" rel="noopener noreferrer">AOSS CloudWatch metrics</a>)</li>
+        <li>Monitor HTTP 4xx rates to detect data access policy misconfigurations and malformed client requests.</li>
+        <li>Monitor HTTP 5xx rates to detect service-side errors that may indicate transient scaling events or internal failures.</li>
+        <li>Set alarm thresholds based on a measured baseline error rate rather than a fixed absolute value; this reduces false positives during normal traffic variation.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>If no alarms exist on error metrics, create CloudWatch alarms on <code>SearchRequestErrors</code> and <code>IngestionRequestErrors</code> with thresholds derived from a 7-day baseline.</li>
+        <li>If HTTP 4xx rates are elevated, audit data access policies to confirm that application principals have the correct index-level permissions.</li>
+        <li>If HTTP 5xx rates are elevated during peak ingestion, evaluate whether the ingestion pipeline uses a buffer (Kinesis Data Streams, SQS, or MSK) to absorb bursts.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ3 -->
+  <div class="accordion-card" id="p01-rq3">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-high">High</span>
+        <span class="accordion-title">RQ3: Data Lifecycle Policies for Time Series Collections</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>AOSS does not support Index State Management (ISM). For time series collections, the only native mechanism to control data retention is the AOSS data lifecycle policy, which sets a <code>MinIndexRetention</code> period between 24 hours and 3,650 days. Without a lifecycle policy, time series data accumulates indefinitely, increasing storage costs and OCU consumption. Use the <code>aoss:BatchGetEffectiveLifecyclePolicy</code> API to audit the effective policy applied to each collection.</p>
+      <p><strong>Risk Level: High</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Configure an AOSS data lifecycle policy with a <code>MinIndexRetention</code> value that matches the business retention requirement for each time series collection. (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-lifecycle.html" target="_blank" rel="noopener noreferrer">AOSS data lifecycle policies</a>)</li>
+        <li>Use the <code>aoss:BatchGetEffectiveLifecyclePolicy</code> API to verify the effective lifecycle policy on each collection, confirming that the intended policy is applied. (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-lifecycle.html" target="_blank" rel="noopener noreferrer">AOSS lifecycle API</a>)</li>
+        <li>Manage lifecycle policies via IaC so that retention settings are version-controlled and auditable.</li>
+        <li>For search and vector search collections, where native lifecycle policies are not supported, implement index deletion via EventBridge scheduled rules and Lambda.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>If no lifecycle policy exists on a time series collection, create one with a <code>MinIndexRetention</code> value aligned to the data retention requirement.</li>
+        <li>If lifecycle policies are managed via the console, migrate them to IaC using <code>AWS::OpenSearchServerless::SecurityPolicy</code> or equivalent Terraform resources.</li>
+        <li>Run <code>aoss:BatchGetEffectiveLifecyclePolicy</code> against all time series collections and document the results as a baseline for ongoing compliance checks.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ4 -->
+  <div class="accordion-card" id="p01-rq4">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ4: Infrastructure as Code</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>AOSS collections, network policies, encryption policies, and data access policies created through the AWS console cannot be reliably reproduced, diffed, or audited. IaC management using CloudFormation resource types <code>AWS::OpenSearchServerless::Collection</code>, <code>AWS::OpenSearchServerless::SecurityPolicy</code>, and <code>AWS::OpenSearchServerless::AccessPolicy</code> provides a version-controlled, reviewable record of all AOSS configuration.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Manage all AOSS collections using <code>AWS::OpenSearchServerless::Collection</code> in CloudFormation or an equivalent IaC tool. (<a href="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-opensearchserverless-collection.html" target="_blank" rel="noopener noreferrer">CloudFormation AOSS Collection</a>)</li>
+        <li>Manage network policies and encryption policies using <code>AWS::OpenSearchServerless::SecurityPolicy</code>.</li>
+        <li>Manage data access policies using <code>AWS::OpenSearchServerless::AccessPolicy</code> so that principal-to-index permission grants are version-controlled.</li>
+        <li>Enforce IaC-only resource creation through AWS Config rules or Service Control Policies (SCPs) that deny console-based creation of AOSS resources in production accounts.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>If collections are console-managed, import existing resources into IaC state using CloudFormation import or Terraform import, then enforce IaC-only changes going forward.</li>
+        <li>If data access policies are managed ad hoc, consolidate them into a single IaC-managed policy per collection and remove manually created policies.</li>
+        <li>Add AOSS resource creation to the CI/CD pipeline so that all changes go through code review before deployment.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ5 -->
+  <div class="accordion-card" id="p01-rq5">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ5: CloudTrail Configuration</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>CloudTrail logs AOSS management events (collection creation, policy changes, deletion) by default. Data events, which capture indexing and search operations against collection endpoints, are not logged by default and require explicit configuration. For workloads subject to audit requirements, the absence of data event logging creates a gap in the audit trail.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Verify that a CloudTrail trail is active in each AWS region where AOSS collections are deployed. (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/logging-using-cloudtrail.html" target="_blank" rel="noopener noreferrer">CloudTrail AOSS logging</a>)</li>
+        <li>For collections where an audit trail of data operations is required, explicitly configure CloudTrail data events for the collection endpoints.</li>
+        <li>Store CloudTrail logs in an S3 bucket with Object Lock enabled to prevent tampering, particularly for regulated workloads.</li>
+        <li>Use CloudTrail Lake or Athena queries on CloudTrail S3 logs to audit which principals performed data operations on each collection.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>If no CloudTrail trail is active in a region with AOSS collections, create a trail covering that region.</li>
+        <li>If data events are not configured for collections with audit requirements, add the collection endpoint ARNs to the trail's data event selectors.</li>
+        <li>If CloudTrail logs are not retained for the required audit period, configure an S3 lifecycle policy on the log bucket to match the retention requirement.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ6 -->
+  <div class="accordion-card" id="p01-rq6">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ6: Runbooks</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Operational incidents on AOSS follow patterns that differ from provisioned OpenSearch Service. OCU limit increases require a Service Quotas request with lead time. Collection deletion is irreversible and cannot be undone via snapshot restore to a new collection. Data access policy misconfigurations produce HTTP 403 errors that are not always immediately distinguishable from network policy issues. Without documented runbooks for these scenarios, incident response time increases.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Document a runbook for OCU limit increase requests, including the Service Quotas console path, the required justification fields, and the expected approval lead time.</li>
+        <li>Document a runbook for collection deletion recovery, covering the 14-day snapshot window, index-level restore procedures, and the fallback to source data re-ingestion when the snapshot window has elapsed.</li>
+        <li>Document a runbook for data access policy misconfiguration, including how to identify the affected principal, how to update the policy, and how to verify that access is restored.</li>
+        <li>Store runbooks in a location accessible during an incident, such as an internal wiki or an S3 bucket with public-read access within the organization's network.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>If no runbooks exist, create them for the three highest-frequency incident types: OCU limit exhaustion, accidental collection deletion, and data access policy misconfiguration.</li>
+        <li>Conduct a tabletop exercise for each runbook before going to production to verify that the documented steps are accurate and complete.</li>
+        <li>Review and update runbooks after each incident to incorporate lessons learned.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ7 -->
+  <div class="accordion-card" id="p01-rq7">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-high">High</span>
+        <span class="accordion-title">RQ7: Embedding Model Version Consistency</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Vector search collections store embeddings generated by a specific model version. If the model version used at query time differs from the version used during ingestion, the query vector and stored vectors occupy different positions in the embedding space. This produces degraded recall without any error signal from AOSS: the collection returns results, but they are semantically incorrect. AOSS does not validate embedding dimensionality consistency between stored vectors and query vectors at the API layer.</p>
+      <p><strong>Risk Level: High</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Pin the embedding model version explicitly in both the ingestion pipeline and the query pipeline configuration.</li>
+        <li>Deploy model version changes to both the ingestion pipeline and the query pipeline in the same deployment event to prevent a window where the two pipelines use different versions.</li>
+        <li>Record the embedding model version as a metadata field on each indexed document so that the version used to generate stored vectors is auditable.</li>
+        <li>When upgrading the embedding model, re-embed and re-index the full corpus before switching the query pipeline to the new model version.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>If the ingestion and query pipelines reference different model versions, halt query traffic to the affected collection, re-embed the corpus with the target model version, and redeploy both pipelines simultaneously.</li>
+        <li>If model version is not recorded as index metadata, add a <code>model_version</code> field to the index mapping and backfill it during the next re-indexing cycle.</li>
+        <li>Implement a pre-deployment check in the CI/CD pipeline that compares the model version in the ingestion configuration against the model version in the query configuration and fails the deployment if they differ.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ8 -->
+  <div class="accordion-card" id="p01-rq8">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ8: Migration Readiness Assessment</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Moving from Amazon OpenSearch Service (provisioned) or self-managed Elasticsearch to AOSS requires resolving several incompatibilities before cutover. ISM policies have no equivalent in AOSS and must be replaced with native data lifecycle policies for time series collections or EventBridge/Lambda for other collection types. Fine-grained access control (FGAC) internal users and role mappings must be rewritten as AOSS data access policies. Provisioned snapshots cannot be restored to AOSS collections. Sharding settings in index templates are silently ignored by AOSS. Collection type is immutable after creation. Custom dictionary packages (synonyms, stop words) are not supported in AOSS; file-based synonym lists must be converted to inline synonym arrays in the index mapping.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Replace ISM policies with AOSS native data lifecycle policies for time series collections, setting <code>MinIndexRetention</code> to match the existing ISM retention period. For search and vector search collections, implement equivalent lifecycle logic using EventBridge and Lambda.</li>
+        <li>Rewrite FGAC role mappings as AOSS data access policies, granting only the minimum required index-level permissions to each principal.</li>
+        <li>Re-ingest data from the source system (S3, Kinesis, or Kafka) rather than attempting to restore provisioned snapshots to AOSS; provisioned snapshots cannot be restored to AOSS collections.</li>
+        <li>Remove shard count and replica count settings from index templates before migration; AOSS ignores these settings silently, which can mask configuration errors.</li>
+        <li>Select the collection type (Search, Time Series, or Vector Search) before creation; the type cannot be changed after the collection is created.</li>
+        <li>Convert file-based synonym dictionaries to inline synonym arrays in the index mapping analyzer configuration; AOSS does not support the custom packages feature available in provisioned OpenSearch Service.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Conduct a pre-migration audit that inventories all ISM policies, FGAC role mappings, custom packages, and index templates in the source cluster, then maps each to its AOSS equivalent or documents the gap.</li>
+        <li>Build and test the AOSS data access policies in a non-production collection before cutover, verifying that each application principal can perform its required operations.</li>
+        <li>Run a parallel ingestion test using OpenSearch Ingestion pipelines to validate that the source data loads correctly into the target AOSS collection before decommissioning the source cluster.</li>
+        <li>Validate synonym behavior after converting file-based dictionaries to inline arrays by running a representative set of synonym-dependent queries against the AOSS collection.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ9 -->
+  <div class="accordion-card" id="p01-rq9">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-high">High</span>
+        <span class="accordion-title">RQ9: Chunking Strategy for RAG Corpus</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Documents indexed into vector search collections for RAG pipelines require a defined, version-controlled chunking strategy. Chunk size, overlap, and metadata fields must be applied consistently across all ingestion runs. Inconsistent chunking produces vectors of different semantic granularity in the same index, degrading retrieval quality without any error signal from AOSS.</p>
+      <p><strong>Risk Level: High</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Define chunk size, overlap, and metadata fields in a version-controlled configuration file before the first ingestion run. Apply the same configuration to all subsequent runs.</li>
+        <li>Store the chunking configuration version as an index metadata field so you can identify which configuration produced each document in the corpus.</li>
+        <li>Treat a chunking configuration change as a breaking change: create a new index with the updated configuration, re-ingest the full corpus, validate recall, then cut over.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Audit the current ingestion pipeline for a documented chunking configuration. If none exists, define one and add it to version control before the next ingestion run.</li>
+        <li>Add a pre-ingestion validation step that reads the chunking configuration from version control and fails the pipeline if the configuration has changed without a corresponding index version bump.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ10 -->
+  <div class="accordion-card" id="p01-rq10">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ10: Corpus Freshness</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>A RAG corpus that contains stale documents produces responses grounded in outdated information. Confirm whether the workload defines how frequently source documents are re-ingested, how stale documents are identified and removed, and whether the corpus version is tracked.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Define a corpus freshness policy that specifies the maximum acceptable age of indexed documents and the re-ingestion frequency.</li>
+        <li>Track the corpus version as an index alias or a metadata field so you can identify when the corpus was last fully refreshed.</li>
+        <li>Use AOSS data lifecycle policies to automatically remove documents older than the freshness window from time series collections.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>If no freshness policy exists, define one in collaboration with the application owner and document it in the collection runbook.</li>
+        <li>Implement a scheduled re-ingestion pipeline that reads from the source system, identifies documents updated since the last run, and re-indexes them into AOSS.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ11 -->
+  <div class="accordion-card" id="p01-rq11">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ11: Source Attribution Metadata</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>RAG responses must be traceable to source documents. Confirm whether retrieved documents include document ID, source URI, ingestion timestamp, and chunk index as AOSS index fields. Without these fields, you cannot trace a generated response back to the source document that grounded it.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Index document ID, source URI, ingestion timestamp, and chunk index as explicit fields in every AOSS document in a vector search collection.</li>
+        <li>Include these metadata fields in the <code>_source</code> returned by search queries so the application can attach source attribution to generated responses.</li>
+        <li>Use the source URI field as a deduplication key during re-ingestion to identify and update stale documents.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Audit the current index mapping for the presence of document ID, source URI, ingestion timestamp, and chunk index fields. Add any missing fields to the mapping and backfill them during the next re-ingestion run.</li>
+        <li>Update the application layer to include source attribution metadata in every RAG response so users can verify the grounding documents.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Anti-Patterns</h2>
+  <div class="anti-patterns">
+    <ul>
+      <li>Using AOSS for transactional workloads that require ACID guarantees. AOSS is an eventually consistent search engine; it does not provide transaction isolation, rollback, or atomic multi-document operations.</li>
+      <li>Managing AOSS resources through the AWS console rather than IaC. Console-created resources cannot be diffed, audited, or reproduced reliably. All AOSS configuration should be version-controlled.</li>
+      <li>Not monitoring <code>SearchOCU</code> and <code>IndexingOCU</code> against account-level limits. Without alarms, throttling begins without warning and the first signal is elevated error rates in production.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ PILLAR 02 -->
+<section id="pillar-02">
+  <div class="pillar-badge">Pillar 02</div>
+  <h1>Security</h1>
+  <div class="section-intro">
+    <p>Amazon OpenSearch Serverless (AOSS) has no internal users and no OpenSearch Security plugin. All access control is IAM-based: data plane access is governed by data access policies, and human access to OpenSearch Dashboards is governed by SAML federation. Encryption at rest is enabled on every collection by default; the encryption policy controls only whether an AWS-owned key or a customer-managed AWS Key Management Service (KMS) key is used. Network isolation is controlled via network policies that set <code>AllowFromPublic</code> and <code>SourceVPCEs</code>; unlike provisioned domain VPC configuration, network policies can be updated after collection creation. VPC endpoints for AOSS carry their own security groups, which restrict which hosts inside the VPC can reach the collection endpoint on port 443. This pillar covers eight sub-domains: encryption at rest, network isolation at the policy layer, network isolation at the VPC layer, data plane access, control plane access, human access, application-layer protection, and cross-account boundary.</p>
+  </div>
+
+  <h2>Design Principles</h2>
+  <ul>
+    <li>Use customer-managed KMS keys for collections handling sensitive or regulated data. AWS-owned keys do not provide key rotation control or audit visibility through AWS KMS.</li>
+    <li>Set <code>AllowFromPublic: false</code> and specify <code>SourceVPCEs</code> for all production collections. A network policy with <code>AllowFromPublic: true</code> and no <code>SourceVPCEs</code> restriction exposes the collection endpoint to the public internet.</li>
+    <li>Attach security groups to VPC endpoints restricting inbound to port 443 from known application security groups. Allowing <code>0.0.0.0/0</code> inbound on the VPC endpoint exposes the collection to any host in the VPC.</li>
+    <li>Grant only the minimum required index-level permissions in data access policies; principals also require <code>aoss:APIAccessAll</code> to call collection endpoints. Wildcard grants on <code>index/*/*</code> expose all indexes in the collection to the principal.</li>
+    <li>Separate the IAM role used for collection management from the principal in data access policies. A single identity with both control plane and data plane permissions creates a path for privilege escalation.</li>
+    <li>Use SAML authentication for human access to OpenSearch Dashboards; SAML applies only to browser-based Dashboards access, not API operations.</li>
+    <li>Encrypt PII or regulated fields at the application layer before indexing. AOSS encryption policies protect storage but do not prevent authorized principals from reading plaintext field values in query results.</li>
+  </ul>
+
+  <h2>Provisioned vs. Serverless Contrast</h2>
+  <table>
+    <thead><tr><th>Feature/Behavior</th><th>Amazon OpenSearch Service (Provisioned)</th><th>Amazon OpenSearch Serverless</th></tr></thead>
+    <tbody>
+      <tr><td>Access control model</td><td>Fine-grained access control (FGAC) with internal users, roles, and role mappings via the OpenSearch Security plugin</td><td>No internal users; access controlled via IAM-based data access policies and SAML federation; principals require <code>aoss:APIAccessAll</code> to call collection endpoints (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-data-access.html" target="_blank" rel="noopener noreferrer">AOSS data access policies</a>)</td></tr>
+      <tr><td>Network isolation</td><td>VPC deployment configured at domain creation; cannot be changed after creation</td><td>Network access controlled via network policies (<code>AllowFromPublic</code>, <code>SourceVPCEs</code>) that can be updated after collection creation (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-network.html" target="_blank" rel="noopener noreferrer">AOSS network policies</a>)</td></tr>
+      <tr><td>Encryption at rest defaults</td><td>Enabled at domain creation; cannot be changed</td><td>Every collection is encrypted at rest by default; the encryption policy controls only whether AWS-owned or customer-managed KMS keys are used (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-encryption.html" target="_blank" rel="noopener noreferrer">AOSS encryption policies</a>)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Review Questions</h2>
+
+  <!-- RQ1 -->
+  <div class="accordion-card" id="p02-rq1">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-high">High</span>
+        <span class="accordion-title">RQ1: Encryption at Rest</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Every AOSS collection is encrypted at rest by default. The encryption policy determines only the key type: <code>AWS_OWNED_KMS_KEY</code> or a customer-managed KMS key. Collections handling sensitive or regulated data should use a customer-managed key so that you control key rotation, key deletion, and access audit trails through AWS KMS. Confirm whether each collection's encryption policy specifies a customer-managed KMS key or relies on the default AWS-owned key.</p>
+      <p><strong>Risk Level: High</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Create a dedicated KMS key per collection or per security boundary, and reference it in the AOSS encryption policy. Customer-managed keys give you control over rotation schedules and allow you to audit key usage in AWS CloudTrail.</li>
+        <li>Enable automatic key rotation on customer-managed KMS keys used for AOSS collections. AWS KMS rotates the key material annually when automatic rotation is enabled.</li>
+        <li>Apply a KMS key policy that restricts key usage to the specific IAM principals and AWS services that require it. Overly permissive key policies undermine the value of customer-managed keys.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Identify all AOSS collections using <code>AWS_OWNED_KMS_KEY</code> by reviewing encryption policies in the AWS console or via the <code>aoss:ListEncryptionPolicies</code> API. Prioritize collections that store regulated or sensitive data.</li>
+        <li>Create a customer-managed KMS key in AWS KMS, then update the AOSS encryption policy to reference the new key ARN. Note that changing the encryption policy does not re-encrypt existing data retroactively; plan for a re-index if required by your compliance framework.</li>
+        <li>Add an AWS Config rule or AWS Security Hub custom insight to detect AOSS collections without a customer-managed KMS key, so new collections are caught before they reach production.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ2 -->
+  <div class="accordion-card" id="p02-rq2">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-high">High</span>
+        <span class="accordion-title">RQ2: Network Policy</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>AOSS network policies control whether a collection endpoint is reachable from the public internet or only from specified VPC endpoints. A policy with <code>AllowFromPublic: true</code> and no <code>SourceVPCEs</code> restriction means any client on the internet can attempt to reach the endpoint; IAM authentication is still required, but the attack surface is larger. For production collections, set <code>AllowFromPublic: false</code> and list the specific VPC endpoint IDs in <code>SourceVPCEs</code>. Network policies can be updated after collection creation, so this control can be applied to existing collections without re-creating them.</p>
+      <p><strong>Risk Level: High</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Set <code>AllowFromPublic: false</code> in the network policy for every production collection. This ensures the collection endpoint is not reachable from the public internet regardless of IAM policy configuration.</li>
+        <li>Specify <code>SourceVPCEs</code> in the network policy to restrict access to named VPC endpoints. Listing specific endpoint IDs prevents access from VPC endpoints in other accounts or VPCs.</li>
+        <li>Review network policies on a scheduled basis to confirm that no policy has been updated to <code>AllowFromPublic: true</code> without a corresponding change control record.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Audit all existing network policies using <code>aoss:ListAccessPolicies</code> with <code>type=network</code>. Flag any policy where <code>AllowFromPublic</code> is <code>true</code> or where <code>SourceVPCEs</code> is empty.</li>
+        <li>Create an AOSS VPC endpoint in the VPC where your application runs, then update the network policy to reference that endpoint ID and set <code>AllowFromPublic: false</code>.</li>
+        <li>Use AWS CloudTrail to alert on <code>aoss:UpdateAccessPolicy</code> events that change <code>AllowFromPublic</code> to <code>true</code>, so any future policy relaxation triggers an immediate review.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ3 -->
+  <div class="accordion-card" id="p02-rq3">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-high">High</span>
+        <span class="accordion-title">RQ3: VPC Endpoint Security Groups</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>An AOSS VPC endpoint is an interface endpoint that accepts inbound HTTPS traffic on port 443. The security groups attached to the endpoint determine which sources inside the VPC can reach it. If the inbound rule allows <code>0.0.0.0/0</code> on port 443, any host in the VPC, including compromised instances or lateral-movement paths, can reach the collection endpoint. Restrict inbound rules to the specific security groups assigned to your application instances or containers.</p>
+      <p><strong>Risk Level: High</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Attach a dedicated security group to the AOSS VPC endpoint with an inbound rule that allows TCP 443 only from the security group IDs of your application tier. Do not use CIDR ranges broader than the application subnet.</li>
+        <li>Remove the default outbound rule from the endpoint security group if your application does not require outbound traffic from the endpoint itself.</li>
+        <li>Use AWS VPC Flow Logs on the endpoint ENI to capture accepted and rejected traffic. Flow logs provide evidence for security investigations and help detect unexpected source IPs.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Review the security groups attached to each AOSS VPC endpoint. Identify any inbound rule that allows <code>0.0.0.0/0</code> or a broad CIDR on port 443.</li>
+        <li>Replace broad CIDR inbound rules with security group references pointing to the application tier security group.</li>
+        <li>Enable AWS Config rule <code>vpc-sg-open-only-to-authorized-ports</code> or a custom rule to detect security groups with unrestricted inbound on port 443 attached to AOSS endpoints.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ4 -->
+  <div class="accordion-card" id="p02-rq4">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-high">High</span>
+        <span class="accordion-title">RQ4: Data Access Policy Least Privilege</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>AOSS data access policies control which principals can perform which operations on which indexes. A principal also requires the <code>aoss:APIAccessAll</code> IAM permission to call collection endpoints at all; the data access policy then further scopes what that principal can do. Granting <code>aoss:*</code> on <code>index/*/*</code> gives the principal every index operation on every index in the collection. Confirm that data access policies grant only the specific operations (for example, <code>aoss:ReadDocument</code>, <code>aoss:WriteDocument</code>) on the specific index patterns that each principal requires.</p>
+      <p><strong>Risk Level: High</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Scope data access policy rules to named index patterns rather than <code>index/*/*</code>. An ingestion role that writes to <code>logs-*</code> does not need access to <code>metrics-*</code> or <code>vectors-*</code>.</li>
+        <li>Grant only the operations each principal requires. Read-only consumers need <code>aoss:ReadDocument</code> and <code>aoss:DescribeIndex</code>; they do not need <code>aoss:WriteDocument</code> or <code>aoss:DeleteIndex</code>.</li>
+        <li>Scope the <code>aoss:APIAccessAll</code> IAM permission to the specific collection ARN in the IAM policy condition. Granting <code>aoss:APIAccessAll</code> on <code>*</code> allows the principal to call any collection endpoint in the account.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Review all data access policies using <code>aoss:ListAccessPolicies</code> with <code>type=data</code>. Identify any rule that grants <code>aoss:*</code> or uses <code>index/*/*</code> as the resource pattern.</li>
+        <li>Replace wildcard operation grants with explicit operation lists. Map each principal to its required operations and index patterns, then rewrite the policy rules accordingly.</li>
+        <li>Use AWS IAM Access Analyzer to review the IAM policies that grant <code>aoss:APIAccessAll</code> and confirm the resource scope is limited to the intended collection ARNs.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ5 -->
+  <div class="accordion-card" id="p02-rq5">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-high">High</span>
+        <span class="accordion-title">RQ5: IAM Least Privilege for Control Plane</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Control plane actions such as <code>aoss:CreateCollection</code> and <code>aoss:DeleteCollection</code> modify or destroy AOSS resources. Granting these actions to broad principals, such as developer roles or application roles, creates risk of accidental or malicious collection deletion. Restrict control plane actions to a dedicated deployment role used only by your IaC pipeline. Application roles should have no control plane permissions.</p>
+      <p><strong>Risk Level: High</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Create a dedicated IAM role for AOSS collection management and restrict <code>aoss:CreateCollection</code>, <code>aoss:DeleteCollection</code>, and <code>aoss:UpdateCollection</code> to that role. Do not attach these permissions to application roles or developer roles.</li>
+        <li>Apply an IAM permission boundary on developer roles that explicitly denies <code>aoss:DeleteCollection</code> and <code>aoss:CreateCollection</code>.</li>
+        <li>Use AWS CloudTrail to alert on <code>aoss:DeleteCollection</code> events from any principal other than the designated deployment role.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Use AWS IAM Access Analyzer or the IAM policy simulator to identify all principals that currently have <code>aoss:DeleteCollection</code> or <code>aoss:*</code> in their effective permissions.</li>
+        <li>Remove <code>aoss:DeleteCollection</code> and <code>aoss:CreateCollection</code> from any role that is not the designated deployment role.</li>
+        <li>Enable AWS Config rule <code>iam-policy-no-statements-with-admin-access</code> and supplement it with a custom rule that flags policies granting <code>aoss:*</code> to non-deployment principals.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ6 -->
+  <div class="accordion-card" id="p02-rq6">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ6: SAML for OpenSearch Dashboards</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>AOSS supports SAML authentication for browser-based access to OpenSearch Dashboards. SAML in AOSS applies only to Dashboards; API operations use IAM authentication. When human users access Dashboards with long-lived IAM credentials, those credentials cannot be scoped to a browser session and cannot be revoked without modifying the IAM policy. SAML sessions are time-bounded: the <code>sessionTimeout</code> parameter accepts values from 5 to 720 minutes, with a default of 60 minutes. Confirm that all human users who access Dashboards authenticate via a SAML identity provider.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Configure a SAML provider in AOSS and map identity provider groups to data access policy principals. This ensures Dashboards access is governed by your corporate identity lifecycle, including deprovisioning.</li>
+        <li>Set <code>sessionTimeout</code> to a value consistent with your organization's session policy. The default is 60 minutes; reduce it for collections containing sensitive data.</li>
+        <li>Require multi-factor authentication (MFA) at the identity provider level for all users who access AOSS Dashboards via SAML. AOSS does not enforce MFA directly; enforcement must happen at the IdP.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Identify any human users currently accessing AOSS Dashboards with IAM credentials by reviewing CloudTrail events for <code>aoss:DashboardsAccessAll</code> calls from IAM user principals.</li>
+        <li>Configure a SAML identity provider in AOSS, map your IdP groups to the appropriate data access policy principals, and communicate the new Dashboards URL to affected users.</li>
+        <li>After SAML is configured, remove <code>aoss:DashboardsAccessAll</code> from IAM policies attached to human user roles to prevent fallback to IAM-based Dashboards access.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ7 -->
+  <div class="accordion-card" id="p02-rq7">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ7: Application-Layer Encryption</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>AOSS encryption policies protect data at the storage layer. A principal with a valid data access policy grant can read plaintext field values from query results, regardless of the KMS key type used. For fields containing PII, payment card data, or other regulated content, encrypting the field value at the application layer before indexing ensures that even a principal with read access to the index cannot read the sensitive value without the decryption key.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Identify regulated fields (for example, national ID numbers, payment card numbers, health record identifiers) and encrypt them at the application layer using AWS KMS or AWS Encryption SDK before indexing. Store only the ciphertext in the AOSS field.</li>
+        <li>Store the encryption key reference or key alias as a separate metadata field in the document so that authorized consumers can identify which key to use for decryption. Do not store the key material in the index.</li>
+        <li>Document which index fields are application-layer encrypted in your data dictionary. This prevents future schema changes from inadvertently indexing plaintext versions of regulated fields.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Conduct a data classification review of all fields indexed in AOSS collections. Identify fields that contain PII, PHI, PCI data, or other regulated content that should not be readable by all principals with index read access.</li>
+        <li>For each identified field, implement application-layer encryption in the ingestion pipeline using AWS KMS GenerateDataKey. Replace the plaintext field value with the ciphertext before the document is sent to the AOSS bulk index API.</li>
+        <li>Update data access policies to remove read access to encrypted fields from principals that do not have a business need to decrypt them.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ8 -->
+  <div class="accordion-card" id="p02-rq8">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-high">High</span>
+        <span class="accordion-title">RQ8: Cross-Account Access Boundary</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>AOSS does not support cross-account collection access. A collection in account A cannot be accessed by a principal in account B through a data access policy. Confirm that no VPC endpoint is shared with another account and that no resource-based policy inadvertently grants cross-account access. If your architecture uses AWS Organizations, confirm that Service Control Policies (SCPs) prevent AOSS resources from being exposed outside the intended organizational unit.</p>
+      <p><strong>Risk Level: High</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Review all AOSS VPC endpoints to confirm they are not shared with other AWS accounts via AWS Resource Access Manager (RAM). Sharing a VPC endpoint with another account would allow that account's principals to reach the collection endpoint.</li>
+        <li>Apply an SCP that denies <code>aoss:*</code> actions from principals outside the designated organizational unit.</li>
+        <li>Use AWS CloudTrail to monitor for <code>aoss:CreateAccessPolicy</code> and <code>aoss:UpdateAccessPolicy</code> events and alert when the policy document contains a principal ARN from a different account.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Audit all data access policies using <code>aoss:ListAccessPolicies</code> with <code>type=data</code>. Parse each policy document and flag any principal ARN that belongs to an account other than the collection's account.</li>
+        <li>Review AWS RAM shares in the account to confirm no AOSS VPC endpoint is shared with external accounts. Remove any unintended shares.</li>
+        <li>If cross-account access is a future requirement, evaluate whether the use case can be served by replicating data to a collection in the target account rather than sharing the source collection endpoint.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ9 -->
+  <div class="accordion-card" id="p02-rq9">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-high">High</span>
+        <span class="accordion-title">RQ9: Retrieval Authorization</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>A RAG pipeline that retrieves documents from an AOSS index must ensure that only documents authorized for the requesting user are returned. If documents with different authorization levels are mixed in the same index without access control, a user may receive responses grounded in documents they are not authorized to read. Confirm whether the AOSS index contains only documents authorized for retrieval by the intended user population, enforced via data access policies or metadata filters.</p>
+      <p><strong>Risk Level: High</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Separate documents with different authorization levels into distinct AOSS indexes or collections, each with a data access policy that restricts access to the authorized principal set.</li>
+        <li>If documents with mixed authorization levels must share an index, apply metadata filters on every retrieval query to scope results to documents the requesting user is authorized to read.</li>
+        <li>Audit the data access policy for each vector search collection to confirm that no principal has broader read access than its authorization level permits.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Map the authorization levels of all documents in each vector search collection. Identify any collection where documents with different authorization levels are mixed without access control.</li>
+        <li>For mixed-authorization collections, either separate documents into authorization-scoped indexes or add an authorization metadata field and enforce it as a mandatory filter in all retrieval queries.</li>
+        <li>Add an integration test that verifies a principal with restricted access cannot retrieve documents outside its authorization scope via the AOSS search API.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Anti-Patterns</h2>
+  <div class="anti-patterns">
+    <ul>
+      <li>Granting <code>aoss:APIAccessAll</code> or wildcard data access policy permissions to application roles. Wildcard grants expose all indexes in the collection to the principal, violating least privilege. An application role that ingests documents into one index does not need read or delete access to other indexes in the same collection.</li>
+      <li>Using AOSS without a VPC endpoint in environments where all other AWS services are VPC-isolated. Public endpoint access bypasses the network perimeter controls applied to other services in the same environment.</li>
+      <li>Not separating the data access policy principal from the IAM role used for collection management. A single identity with both control plane permissions (<code>aoss:DeleteCollection</code>) and data plane permissions (<code>aoss:WriteDocument</code>) creates a privilege escalation path: a compromised application credential can destroy the collection it writes to.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ PILLAR 03 -->
+<section id="pillar-03">
+  <div class="pillar-badge">Pillar 03</div>
+  <h1>Reliability</h1>
+  <div class="section-intro">
+    <p>Amazon OpenSearch Serverless (AOSS) manages multi-AZ replication automatically when redundancy is enabled. Operators cannot configure AZ placement, shard counts, or replica counts; those decisions belong to the service. Scaling is automatic and transparent, but scaling events produce transient HTTP 429 and 503 responses that clients must handle. As of August 2025, AOSS automatically creates hourly snapshots with a 14-day retention window; index-level restore is supported to the original collection only, and snapshots cannot be restored to a new collection. Collection type is immutable after creation: a mismatch between collection type and access pattern requires full re-ingestion. This pillar covers eight sub-domains: collection configuration (immutable), redundancy, recovery planning, source data durability, client resilience, capacity ceiling, ingestion resilience, and vector search reliability.</p>
+  </div>
+
+  <h2>Design Principles</h2>
+  <ul>
+    <li>Enable redundancy (<code>StandbyReplicas: ENABLED</code>) for all production collections; disabling it removes active standby replicas and reduces the OCU floor from 2 OCUs to 1 OCU total. <a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-scaling.html" target="_blank" rel="noopener noreferrer">AOSS capacity management</a></li>
+    <li>Match collection type to access pattern before creation; collection type cannot be changed after creation, and a mismatch requires full re-ingestion. <a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-overview.html" target="_blank" rel="noopener noreferrer">AOSS collection types</a></li>
+    <li>Retain source data outside AOSS in Amazon S3, Kinesis, or Kafka for recovery beyond the 14-day snapshot window. <a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-snapshots.html" target="_blank" rel="noopener noreferrer">AOSS snapshots</a></li>
+    <li>Implement retry logic with exponential backoff and jitter for all AOSS API calls; OCU scaling events produce transient 429 and 503 responses that a well-behaved client must absorb.</li>
+    <li>Decouple ingestion pipelines from AOSS using a buffer such as Kinesis Data Streams, Amazon SQS, or Amazon MSK; a direct write path with no buffer means scaling-event errors cause data loss unless the producer implements its own retry queue.</li>
+  </ul>
+
+  <h2>Provisioned vs. Serverless Contrast</h2>
+  <table>
+    <thead><tr><th>Feature/Behavior</th><th>Amazon OpenSearch Service (Provisioned)</th><th>Amazon OpenSearch Serverless</th></tr></thead>
+    <tbody>
+      <tr><td>Snapshot and restore</td><td>Automated hourly snapshots in S3; on-demand manual snapshots with full index restore</td><td>Automatic hourly snapshots with 14-day retention (default as of August 2025); index-level restore to the original collection only; snapshots cannot be restored to a new collection (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-snapshots.html" target="_blank" rel="noopener noreferrer">AOSS snapshots</a>)</td></tr>
+      <tr><td>Scaling behavior</td><td>Manual instance type changes or Auto-Tune; can cause cluster instability during blue/green deployments</td><td>Automatic and transparent; OCUs scale without operator intervention, but scaling events produce transient 429/503 responses (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-scaling.html" target="_blank" rel="noopener noreferrer">AOSS scaling</a>)</td></tr>
+      <tr><td>Multi-AZ configuration</td><td>Configured explicitly with a chosen number of AZs and replica shards</td><td>Automatic when redundancy is enabled (<code>StandbyReplicas: ENABLED</code>); operators cannot choose AZ placement (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-scaling.html" target="_blank" rel="noopener noreferrer">AOSS capacity management</a>)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Review Questions</h2>
+
+  <!-- RQ1 -->
+  <div class="accordion-card" id="p03-rq1">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-high">High</span>
+        <span class="accordion-title">RQ1: Collection Type Selection</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>AOSS offers three collection types: Search, Time Series, and Vector Search. Each type is optimized for a distinct access pattern. Search collections support full-text search and ad-hoc queries. Time Series collections are optimized for append-heavy log and metrics ingestion with time-based queries. Vector Search collections support k-nearest neighbor (k-NN) similarity search for embedding-based workloads. Collection type cannot be changed after creation. A workload that starts with the wrong type must delete the collection, create a new one with the correct type, and re-ingest all data. Confirm that the collection type for each collection matches the primary access pattern of the workload that uses it.</p>
+      <p><strong>Risk Level: High</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Document the primary access pattern for each collection before creation and map it to the correct collection type. Use Search for full-text and ad-hoc queries, Time Series for append-heavy time-ordered data, and Vector Search for embedding similarity workloads.</li>
+        <li>Validate the collection type selection in a non-production environment before creating production collections. Run representative queries against a sample dataset to confirm the type supports the required query patterns.</li>
+        <li>Record the collection type and the rationale for the selection in your IaC configuration or architecture decision record. This prevents future operators from attempting to change the type and documents the re-ingestion cost if the type must change.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Audit all existing collections by listing them with <code>aoss:ListCollections</code> and comparing each collection type against the access pattern of the workload that uses it. Flag any mismatch.</li>
+        <li>For mismatched collections, plan a re-ingestion: create a new collection with the correct type, re-ingest data from the source system (S3, Kinesis, or Kafka), validate query results, then cut over traffic and delete the old collection.</li>
+        <li>Add a collection type validation step to your IaC pipeline so that any collection creation request is reviewed against the documented access pattern before deployment.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ2 -->
+  <div class="accordion-card" id="p03-rq2">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-high">High</span>
+        <span class="accordion-title">RQ2: Redundancy</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>The <code>StandbyReplicas</code> setting controls whether AOSS maintains active standby replicas across Availability Zones. With <code>StandbyReplicas: ENABLED</code>, AOSS maintains replicas in multiple AZs and the OCU floor is 2 OCUs total (1 OCU indexing plus 1 OCU search). With <code>StandbyReplicas: DISABLED</code>, the floor drops to 1 OCU total (0.5 OCU indexing plus 0.5 OCU search), but active standby replicas are removed. A collection with redundancy disabled has reduced availability: a single-AZ disruption can affect the collection until AOSS recovers. Confirm that all production collections have <code>StandbyReplicas: ENABLED</code>.</p>
+      <p><strong>Risk Level: High</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Set <code>StandbyReplicas: ENABLED</code> for every production collection at creation time. Changing this setting after creation is possible but causes a brief reconfiguration period.</li>
+        <li>Use <code>StandbyReplicas: DISABLED</code> only for non-production collections where cost reduction outweighs availability requirements. Document the decision in your IaC configuration.</li>
+        <li>Monitor the <code>StandbyReplicas</code> setting for all production collections using AWS Config or a scheduled Lambda function that calls <code>aoss:BatchGetCollection</code> and alerts on any collection where the setting is <code>DISABLED</code>.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>List all collections using <code>aoss:ListCollections</code> and call <code>aoss:BatchGetCollection</code> to retrieve the <code>StandbyReplicas</code> value for each. Flag any production collection where the value is <code>DISABLED</code>.</li>
+        <li>Update the collection configuration to enable redundancy using <code>aoss:UpdateCollection</code> with <code>StandbyReplicas: ENABLED</code>. Plan for the OCU floor to increase from 1 OCU to 2 OCUs total after the change.</li>
+        <li>Add a compliance check in your IaC pipeline that rejects any collection resource definition for a production environment that sets <code>StandbyReplicas</code> to <code>DISABLED</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ3 -->
+  <div class="accordion-card" id="p03-rq3">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ3: RTO/RPO Targets</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>AOSS automatically creates hourly snapshots with a 14-day retention window as of August 2025. Index-level restore is supported only to the original collection; you cannot restore a snapshot to a new collection. This means your recovery time objective (RTO) must account for the time to restore an index to an existing collection, and your recovery point objective (RPO) is bounded by the hourly snapshot interval. If your RPO requires sub-hourly recovery points, AOSS snapshots alone are insufficient and you must retain source data in an external system. Confirm that your RTO and RPO targets are documented and that the recovery procedure has been tested against the AOSS snapshot constraints. Note: snapshots restore only to the original collection.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Document RTO and RPO targets for each AOSS collection and verify that the targets are achievable given the hourly snapshot interval and the index-level restore constraint. Snapshots restore only to the original collection. (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-snapshots.html" target="_blank" rel="noopener noreferrer">AOSS snapshots</a>)</li>
+        <li>Test the index restore procedure at least once per quarter. Confirm the restore completes within your RTO and that the restored data matches your RPO expectations.</li>
+        <li>For workloads with RPO requirements shorter than one hour, retain source data in Amazon S3, Kinesis Data Streams, or Amazon MSK so that you can replay events from the last known good snapshot forward.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Review the current RTO and RPO targets for each production collection. If no targets exist, define them in collaboration with the application owner and document them in the service runbook.</li>
+        <li>Conduct a tabletop exercise that simulates accidental index deletion. Walk through the restore procedure using the AOSS snapshot restore API and measure the actual recovery time against the RTO target. Remember that restore applies only to the original collection.</li>
+        <li>If the restore-to-original-collection constraint conflicts with your recovery architecture (for example, you need to restore to a parallel collection for validation), design a re-ingestion path from the external source system as the primary recovery mechanism. (<a href="https://aws.amazon.com/about-aws/whats-new/2025/08/amazon-opensearch-serverless-backup-restore/" target="_blank" rel="noopener noreferrer">AWS re:Invent 2025: Amazon OpenSearch Serverless backup and restore</a>)</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ4 -->
+  <div class="accordion-card" id="p03-rq4">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-high">High</span>
+        <span class="accordion-title">RQ4: Source Data Outside AOSS</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>AOSS snapshots have a 14-day retention window. If a collection is deleted or data is corrupted and the issue is not detected within 14 days, the data is unrecoverable from AOSS snapshots alone. For workloads where the indexed data has business value beyond the snapshot window, the source data must exist in a durable external system: Amazon S3, Kinesis Data Streams, Amazon MSK, or another persistent store. Confirm that every production collection has an identified source-of-truth outside AOSS from which the collection can be fully rebuilt.</p>
+      <p><strong>Risk Level: High</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Retain all source documents in Amazon S3 before indexing them into AOSS. S3 provides 11 nines of durability and serves as the authoritative source for re-ingestion if the collection must be rebuilt.</li>
+        <li>For streaming ingestion pipelines, configure Kinesis Data Streams or Amazon MSK with a retention period that covers your maximum acceptable re-ingestion window. The default Kinesis retention is 24 hours; extend it to 7 days for workloads with longer recovery windows.</li>
+        <li>Document the re-ingestion procedure in the collection runbook: which source system to read from, which ingestion pipeline to use, and how to verify completeness after re-ingestion.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>For each production collection, identify whether a durable external source-of-truth exists. If no external source exists, the collection data is at risk of permanent loss after 14 days or on accidental deletion.</li>
+        <li>Implement an S3-backed ingestion pipeline that writes source documents to S3 before or alongside indexing into AOSS. Use S3 versioning and lifecycle policies to retain documents for the required recovery window.</li>
+        <li>Test the full re-ingestion path at least once. Create a test collection, re-ingest from the external source, and validate that the document count and query results match the production collection.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ5 -->
+  <div class="accordion-card" id="p03-rq5">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-high">High</span>
+        <span class="accordion-title">RQ5: Retry Logic</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>AOSS scales OCUs automatically in response to load. During a scaling event, the service may return HTTP 429 (Too Many Requests) or HTTP 503 (Service Unavailable) responses for a brief period. Clients that do not implement retry logic with exponential backoff and jitter will fail permanently on these transient errors, causing data loss for ingestion pipelines or failed queries for search clients. Confirm that all clients, both ingestion and search, implement retry logic with exponential backoff and jitter for 429 and 503 responses. Use AWS Fault Injection Service (FIS) with the <code>aws:network:disrupt-vpc-endpoint</code> action to validate that retry logic behaves correctly under simulated network disruption.</p>
+      <p><strong>Risk Level: High</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Implement exponential backoff with jitter for all AOSS API calls. Start with a base delay of 100 milliseconds, double on each retry, and add random jitter to prevent thundering herd behavior during recovery from a scaling event.</li>
+        <li>Set a maximum retry count and a maximum total wait time for each AOSS API call. Retrying indefinitely can cause ingestion pipeline backpressure to propagate upstream; a bounded retry window allows the pipeline to shed load gracefully.</li>
+        <li>Use the AWS Fault Injection Service (FIS) <code>aws:network:disrupt-vpc-endpoint</code> action to simulate VPC endpoint disruption and validate that your retry logic handles 429 and 503 responses without data loss.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Review the AOSS client code in all ingestion and search services. Confirm that HTTP 429 and 503 responses trigger a retry with backoff rather than an immediate failure or silent drop.</li>
+        <li>Create an AWS FIS experiment template that uses <code>aws:network:disrupt-vpc-endpoint</code> targeting the AOSS VPC endpoint. Run the experiment in a non-production environment and observe whether the ingestion pipeline recovers without data loss.</li>
+        <li>Add CloudWatch alarms on <code>IngestionRequestErrors</code> and <code>SearchRequestErrors</code> in the <code>AWS/AOSS</code> namespace to detect elevated error rates during scaling events.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ6 -->
+  <div class="accordion-card" id="p03-rq6">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ6: Account-Level OCU Maximum Capacity</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>AOSS enforces an account-level OCU maximum for indexing and search independently. The default maximum is 10 OCUs for indexing and 10 OCUs for search. The absolute service limit is 1,700 OCUs each. When a collection's OCU demand approaches the configured account-level maximum, AOSS throttles requests rather than scaling further. This produces the same 429 responses as a transient scaling event, but the throttling persists until the maximum is increased via a service quota increase request. Confirm that the account-level OCU maximum is monitored and that a process exists to request an increase before the limit is reached.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Monitor <code>SearchOCU</code> and <code>IndexingOCU</code> metrics in the <code>AWS/AOSS</code> CloudWatch namespace. Set alarms at 70% and 90% of the configured account-level maximum to provide lead time for a quota increase request.</li>
+        <li>Request a proactive OCU quota increase before a growth event such as a product launch or data migration. AWS Service Quotas increases for AOSS are not instantaneous; submit the request at least two weeks in advance.</li>
+        <li>Document the current configured OCU maximum and the process for requesting an increase in the collection runbook. Include the AWS Support case template and the expected lead time.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Check the current account-level OCU maximum for indexing and search using the AWS Service Quotas console or the <code>servicequotas:GetServiceQuota</code> API for the <code>aoss</code> service. Compare the current maximum against peak observed OCU consumption.</li>
+        <li>Create CloudWatch alarms on <code>SearchOCU</code> and <code>IndexingOCU</code> that trigger at 70% of the configured maximum. Route the alarm to an SNS topic that notifies the on-call team and links to the quota increase runbook.</li>
+        <li>If the workload is expected to grow beyond the default 10 OCU maximum, submit a proactive quota increase request through AWS Service Quotas before the growth event occurs.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ7 -->
+  <div class="accordion-card" id="p03-rq7">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ7: Ingestion Buffer</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Writing directly from an ingestion pipeline to AOSS without a buffer means that any transient error from AOSS, including 429 and 503 responses during OCU scaling events, propagates back to the producer. If the producer does not implement its own retry queue, documents are dropped. A buffer such as Kinesis Data Streams, Amazon SQS, or Amazon MSK decouples the producer from AOSS: the producer writes to the buffer, and a consumer reads from the buffer and retries AOSS writes independently. Confirm that production ingestion pipelines use a buffer between the data source and AOSS.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Place a Kinesis Data Streams, Amazon SQS, or Amazon MSK buffer between the data producer and the AOSS indexing endpoint. The buffer absorbs backpressure during OCU scaling events and allows the consumer to retry without data loss.</li>
+        <li>Configure the buffer retention period to cover the maximum expected AOSS recovery time. For Kinesis Data Streams, the default retention is 24 hours; extend it to 7 days for workloads where a prolonged AOSS outage is possible.</li>
+        <li>Use Amazon OpenSearch Ingestion as the consumer between the buffer and AOSS. OpenSearch Ingestion handles retry logic, batching, and dead-letter queue routing natively.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Identify all ingestion pipelines that write directly to AOSS collection endpoints without a buffer. Review the pipeline architecture diagrams and the AOSS network policy <code>SourceVPCEs</code> to find direct producer connections.</li>
+        <li>Introduce a Kinesis Data Streams or SQS queue between the producer and the AOSS consumer. Migrate the producer to write to the queue and deploy a consumer that reads from the queue and indexes into AOSS with retry logic.</li>
+        <li>Configure a dead-letter queue (DLQ) on the consumer to capture documents that fail after the maximum retry count. Monitor the DLQ depth with a CloudWatch alarm so that persistent indexing failures are detected and investigated.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ8 -->
+  <div class="accordion-card" id="p03-rq8">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-high">High</span>
+        <span class="accordion-title">RQ8: k-NN Dimension Mismatch</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>AOSS vector search collections use the OpenSearch k-NN plugin. When you create a k-NN index, you set the <code>dimension</code> parameter to match the output size of the embedding model. AOSS vector search supports up to 16,000 dimensions. If the <code>dimension</code> parameter does not match the actual embedding size produced by the model, indexing fails at ingest time: documents with the wrong vector size are rejected. The failure mode is silent from the query path: queries against the index succeed and return HTTP 200 responses, but the affected documents are absent from results. This makes a dimension mismatch a reliability concern, not just a configuration error. Confirm that the <code>dimension</code> parameter in every k-NN index mapping matches the output dimension of the embedding model used at ingest time.</p>
+      <p><strong>Risk Level: High</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Record the embedding model name, version, and output dimension in the index mapping documentation and in the IaC configuration that creates the index. Treat the <code>dimension</code> value as a contract between the embedding model and the index.</li>
+        <li>Add a pre-ingestion validation step that checks the dimension of each embedding vector before sending it to the AOSS bulk index API. Reject and alert on any vector whose dimension does not match the expected value.</li>
+        <li>When changing embedding models, create a new index with the correct <code>dimension</code> value and re-ingest all documents. Do not attempt to index new-model embeddings into an index created for a different model.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Audit all k-NN indexes in AOSS vector search collections. Retrieve the index mapping using the OpenSearch <code>_mapping</code> API and compare the <code>dimension</code> value against the output dimension of the embedding model currently used by the ingestion pipeline.</li>
+        <li>If a mismatch is found, check the <code>IngestionRequestErrors</code> metric in the <code>AWS/AOSS</code> namespace for elevated error counts that correlate with the ingestion of mismatched vectors. Use CloudWatch Logs Insights to identify the specific documents that failed.</li>
+        <li>Create a new index with the correct <code>dimension</code> value, re-ingest all documents from the source system, validate document count and a sample of query results, then cut over the ingestion pipeline and search clients to the new index.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ9 -->
+  <div class="accordion-card" id="p03-rq9">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ9: Vector Recall Quality as Reliability Signal</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>For RAG workloads, a collection can return HTTP 200 responses with low latency while serving semantically incorrect results. This happens when the embedding model version used at query time differs from the version used to generate the stored vectors, or when the corpus has drifted away from the distribution the model was trained on. Standard reliability metrics such as latency and error rate do not detect this condition. Confirm that your workload monitors recall quality as a reliability signal, separate from latency and error rate monitoring.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Maintain a query-document evaluation dataset with ground-truth relevance labels. Run scheduled recall evaluations against the AOSS collection and track recall at K (R@K) over time. A declining R@K trend signals corpus or model drift before users report degraded results.</li>
+        <li>Record the embedding model name and version as a metadata field on every indexed document. When the query-time model version differs from the stored vector model version, treat the mismatch as a reliability incident and trigger a re-embedding plan.</li>
+        <li>Define a recall threshold below which the collection is considered degraded. Automate an alert when the scheduled recall evaluation falls below the threshold, and include a re-indexing runbook as the remediation step.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Build or adopt an offline recall evaluation pipeline that queries the AOSS collection with a representative set of test queries and compares the retrieved documents against ground-truth relevance labels. Schedule the pipeline to run at least weekly.</li>
+        <li>Instrument the ingestion pipeline to record the embedding model version as an index field (for example, <code>embedding_model_version</code>) on every document. Use an AOSS aggregation query to detect when multiple model versions are present in the same index, which indicates a mixed-version corpus.</li>
+        <li>Define a re-embedding trigger: a recall threshold or a corpus change percentage that initiates a full re-indexing run with the current embedding model. Document the trigger value and the re-indexing procedure in the collection runbook.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Anti-Patterns</h2>
+  <div class="anti-patterns">
+    <ul>
+      <li>Using a Search collection for time-series log ingestion or a Time Series collection for ad-hoc full-text search. Collection type is immutable after creation; a mismatch requires deleting the collection and re-ingesting all data from the source system. Choosing the wrong type at creation is the most expensive configuration mistake in AOSS because there is no in-place correction path.</li>
+      <li>Writing directly to AOSS from ingestion pipelines without a buffer. Transient 429 and 503 responses during OCU scaling events cause data loss if the producer has no retry queue. A direct write path with no buffer transfers the reliability burden entirely to the producer; any producer that lacks proper retry logic drops documents silently.</li>
+      <li>Not accounting for AOSS cold start latency in latency-sensitive applications. Collections idle for a period may return the first query in seconds rather than milliseconds. An application with a P99 latency SLA that does not implement a warm-up strategy will breach its SLA on the first query after inactivity.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ PILLAR 04 -->
+<section id="pillar-04">
+  <div class="pillar-badge">Pillar 04</div>
+  <h1>Performance Efficiency</h1>
+  <div class="section-intro">
+    <p>This pillar covers performance efficiency for Amazon OpenSearch Serverless (AOSS) workloads across nine sub-domains: measurement and baselines, index design, vector search tuning, ingestion efficiency, query optimization, workload separation, regression monitoring, retrieval quality, and cold start. AOSS scales compute capacity through OpenSearch Compute Units (OCUs); there are no instance types to select and no cluster topology to configure. Sharding is fully managed by AWS: operators cannot set primary shard counts or replica counts per index. Collections that have been idle may experience cold start latency on the first query after inactivity. Vector search collections use the OpenSearch k-NN plugin and support up to 16,000 dimensions. As of December 2025, AOSS supports GPU-accelerated and auto-optimized vector indexes.</p>
+  </div>
+
+  <h2>Design Principles</h2>
+  <ul>
+    <li>Establish <code>SearchRequestLatency</code> and <code>IngestionRequestLatency</code> baselines in the <code>AWS/AOSS</code> CloudWatch namespace before production deployment; without baselines, you cannot distinguish normal variance from regression.</li>
+    <li>Define explicit index mappings before bulk ingestion; dynamic mapping creates unintended field types that cannot be changed without re-indexing the affected data.</li>
+    <li>Tune k-NN parameters or evaluate the auto-optimize feature (available December 2025); operators do not choose the underlying k-NN engine explicitly in AOSS.</li>
+    <li>Use bulk indexing APIs for all high-throughput ingestion; single-document API calls at scale consume significantly more OCUs than equivalent bulk requests.</li>
+    <li>Apply pre-filters (term, range, keyword) before k-NN or full-text queries to reduce the scanned document set and lower OCU consumption per query.</li>
+  </ul>
+
+  <h2>Provisioned vs. Serverless Contrast</h2>
+  <table>
+    <thead><tr><th>Feature/Behavior</th><th>Amazon OpenSearch Service (Provisioned)</th><th>Amazon OpenSearch Serverless</th></tr></thead>
+    <tbody>
+      <tr><td>Shard management</td><td>Operator configures primary shard count and replica count per index; re-indexing required to change shard count</td><td>Sharding fully managed by AWS; operators cannot configure shard count or replica count per index</td></tr>
+      <tr><td>Instance type selection</td><td>Operator selects instance types (e.g., r6g.2xlarge.search) and enables UltraWarm for warm data</td><td>No instance types to select; performance scales via OCUs; no warm or cold tier equivalent</td></tr>
+      <tr><td>Cold start behavior</td><td>No cold start; cluster is always running</td><td>Collections idle for a period may experience cold start latency on the first query after inactivity (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-scaling.html" target="_blank" rel="noopener noreferrer">AOSS scaling</a>)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Review Questions</h2>
+
+  <!-- RQ1 -->
+  <div class="accordion-card" id="p04-rq1">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ1: Performance Baselines</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Your workload needs P50, P90, and P99 latency baselines before you can detect regressions or validate capacity decisions. The <code>AWS/AOSS</code> CloudWatch namespace publishes <code>SearchRequestLatency</code> and <code>IngestionRequestLatency</code> as the primary latency signals. OpenSearch Benchmark (<code>opensearch-project/opensearch-benchmark</code>) supports AOSS directly: pass <code>service:aoss</code> in <code>--client-options</code> to target a serverless collection endpoint during load testing.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Create CloudWatch alarms on <code>SearchRequestLatency</code> P99 and <code>IngestionRequestLatency</code> P99 in the <code>AWS/AOSS</code> namespace to detect latency spikes before users report them. (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/monitoring-cloudwatch.html" target="_blank" rel="noopener noreferrer">CloudWatch metrics for AOSS</a>)</li>
+        <li>Run OpenSearch Benchmark with <code>service:aoss</code> in <code>--client-options</code> against a staging collection before production deployment to establish baseline throughput and latency.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>If no baselines exist, run a representative load test using OpenSearch Benchmark against a staging collection and record P50/P90/P99 for both <code>SearchRequestLatency</code> and <code>IngestionRequestLatency</code>.</li>
+        <li>Publish baseline values as CloudWatch dashboard annotations so future deployments can be compared against the established baseline.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ2 -->
+  <div class="accordion-card" id="p04-rq2">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ2: Explicit Index Mappings</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Dynamic mapping infers field types from the first document indexed. A numeric string in the first document gets mapped as <code>text</code>; subsequent documents with the same field as an integer will fail or produce unexpected behavior. You cannot change a field mapping in place: correcting a dynamic mapping conflict requires re-indexing all affected documents.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Define explicit mappings for all high-cardinality fields, date fields, and fields used in aggregations or sort operations before ingesting any data.</li>
+        <li>Set <code>"dynamic": "strict"</code> on indexes where the schema is fully known to prevent unintended fields from being indexed.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Audit existing indexes for dynamically mapped fields using the <code>_mapping</code> API; identify fields where the inferred type does not match the intended type.</li>
+        <li>Create a new index with explicit mappings, re-index data using the <code>_reindex</code> API, and update application aliases to point to the corrected index.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ3 -->
+  <div class="accordion-card" id="p04-rq3">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ3: k-NN Parameter Tuning</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>AOSS vector search uses the OpenSearch k-NN plugin. Operators do not choose the underlying engine explicitly; AOSS manages engine selection. Default k-NN parameters are not optimized for any specific embedding model, corpus size, or query volume. As of December 2025, AOSS supports GPU-accelerated vector indexes and an auto-optimize feature that selects parameters based on your collection's characteristics.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Evaluate the auto-optimize feature (available December 2025) before manually tuning <code>ef_construction</code>, <code>m</code>, and <code>ef_search</code>; auto-optimize selects parameters based on your embedding dimensionality and query patterns. (<a href="https://aws.amazon.com/about-aws/whats-new/2025/12/amazon-opensearch-service-gpu-accelerated-auto-optimized-vector-indexes/" target="_blank" rel="noopener noreferrer">GPU-accelerated and auto-optimized vector indexes</a>)</li>
+        <li>If you tune manually, benchmark recall and latency at your target query volume using OpenSearch Benchmark before committing parameters to production.</li>
+        <li>Review the auto-optimize blog post for guidance on when GPU-accelerated indexes provide latency improvements over CPU-based indexes. (<a href="https://aws.amazon.com/blogs/big-data/auto-optimize-your-amazon-opensearch-service-vector-database/" target="_blank" rel="noopener noreferrer">Auto-optimize vector database</a>)</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>If default parameters are in use without evaluation, enable the auto-optimize feature on a staging collection and compare recall and P99 latency against the current production configuration.</li>
+        <li>Document the chosen k-NN parameters and the embedding model dimensionality together; a parameter set tuned for 768-dimensional vectors is not valid for 1,536-dimensional vectors.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ4 -->
+  <div class="accordion-card" id="p04-rq4">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-high">High</span>
+        <span class="accordion-title">RQ4: Bulk Indexing</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Indexing one document per API call at scale is the most common ingestion anti-pattern in AOSS. Each individual index request carries full HTTP overhead and consumes OCU capacity independently. Batching the same documents into bulk requests reduces OCU consumption per document and increases ingestion throughput.</p>
+      <p><strong>Risk Level: High</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Use the <code>_bulk</code> API for all ingestion pipelines that process more than a few documents per second; target batch sizes between 1 MB and 5 MB per bulk request as a starting point, then tune based on <code>IngestionRequestLatency</code> and OCU metrics.</li>
+        <li>Monitor <code>IndexingOCU</code> in the <code>AWS/AOSS</code> namespace during bulk ingestion to confirm OCU consumption is within expected bounds.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>If your ingestion pipeline uses single-document index calls, refactor it to accumulate documents in a buffer and flush using the <code>_bulk</code> API when the buffer reaches a target size or age threshold.</li>
+        <li>After switching to bulk ingestion, compare <code>IngestionRequestLatency</code> P99 and <code>IndexingOCU</code> before and after the change to quantify the improvement.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ5 -->
+  <div class="accordion-card" id="p04-rq5">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ5: Pre-Filters</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>A k-NN query without a pre-filter scans the entire vector index before ranking results. On a large corpus, this produces high OCU consumption and elevated latency even when the result set is small. Pre-filters (term, range, keyword) reduce the candidate set before the k-NN or full-text ranking phase runs.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Apply term or range pre-filters on high-selectivity fields (tenant ID, date range, category) before k-NN queries to reduce the scanned document set.</li>
+        <li>Use field projection (<code>_source_includes</code>) to return only the fields your application needs; retrieving full <code>_source</code> on large documents increases OCU consumption per query.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Profile your top query patterns using <code>SearchRequestLatency</code> P99 and identify queries that scan the full index without filters.</li>
+        <li>Add pre-filters to high-volume queries and measure the change in <code>SearchRequestLatency</code> P99 and <code>SearchOCU</code> to confirm the reduction.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ6 -->
+  <div class="accordion-card" id="p04-rq6">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ6: Workload Separation</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>AOSS allocates OCUs separately for indexing and search within a collection. When both workloads share a collection and their OCU demands peak at the same time, each workload competes for the same OCU pool. Separating high-throughput indexing from latency-sensitive search into distinct collections allows each workload to scale independently.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Monitor <code>SearchOCU</code> and <code>IndexingOCU</code> in the <code>AWS/AOSS</code> namespace on shared collections; if both metrics approach their configured maximums simultaneously, evaluate separating the workloads.</li>
+        <li>Use separate collections for workloads with independently variable OCU demands, such as a real-time ingestion pipeline and an interactive search application.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>If <code>SearchOCU</code> and <code>IndexingOCU</code> both approach their maximums during peak periods, create a dedicated collection for the higher-throughput workload and update ingestion or query clients to target the new collection endpoint.</li>
+        <li>After separation, set independent CloudWatch alarms on <code>SearchOCU</code> and <code>IndexingOCU</code> for each collection to detect future contention early.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ7 -->
+  <div class="accordion-card" id="p04-rq7">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ7: Latency Regression Monitoring</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>A schema change, query pattern change, or corpus growth event can degrade latency without triggering error rate alarms. Monitoring <code>SearchRequestLatency</code> and <code>IngestionRequestLatency</code> for regression after each change event lets you detect performance problems before they affect users.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Set CloudWatch alarms on <code>SearchRequestLatency</code> P99 and <code>IngestionRequestLatency</code> P99 with thresholds derived from your established baselines; alert when either metric exceeds the baseline by a defined percentage.</li>
+        <li>Record a latency snapshot before and after each schema change, query pattern change, or significant corpus growth event to detect regressions immediately.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>If latency is not monitored for regression, create CloudWatch alarms on <code>SearchRequestLatency</code> P99 and <code>IngestionRequestLatency</code> P99 using the baselines established in RQ1.</li>
+        <li>Add latency regression checks to your deployment pipeline: run a representative query set after each deployment and compare P99 against the pre-deployment baseline before marking the deployment complete.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ8 -->
+  <div class="accordion-card" id="p04-rq8">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ8: Hybrid Search</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>A k-NN-only query returns results ranked by vector similarity. A BM25-only query returns results ranked by keyword relevance. When query intent is ambiguous, neither approach alone produces optimal results. Hybrid search combines both signals and is available in AOSS as of August 2025.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Evaluate hybrid search (k-NN + BM25) for RAG pipelines where queries may be either semantic or keyword-oriented; hybrid search is available in AOSS as of August 2025. (<a href="https://aws.amazon.com/about-aws/whats-new/2025/08/amazon-opensearch-serverless-ai-connectors-hybrid-search/" target="_blank" rel="noopener noreferrer">Amazon OpenSearch Serverless AI connectors and hybrid search</a>)</li>
+        <li>Test hybrid search with a representative query set and compare recall and relevance against k-NN-only and BM25-only baselines before enabling it in production.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>If your RAG pipeline uses k-NN-only queries and users report poor results on keyword-specific queries, enable hybrid search on a staging collection and evaluate relevance using your ground-truth query set.</li>
+        <li>Tune the hybrid search normalization and combination parameters against your evaluation dataset before promoting to production.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ9 -->
+  <div class="accordion-card" id="p04-rq9">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ9: Cold Start Mitigation</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>An AOSS collection that has been idle for a period may return the first query in seconds rather than milliseconds. For workloads with P99 latency SLAs, this cold start response can breach the SLA before the collection warms up. A scheduled warm-up query prevents cold start from affecting production traffic.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>For latency-sensitive workloads with P99 SLAs, implement a scheduled warm-up query that runs against the collection at an interval shorter than the idle timeout; this keeps the collection active and prevents cold start.</li>
+        <li>Document the expected cold start latency for each collection in your runbook so on-call engineers can distinguish a cold start event from a performance regression.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>If no warm-up strategy exists, create an EventBridge Scheduler rule that invokes a lightweight query against the collection endpoint at a regular interval to prevent idle timeout.</li>
+        <li>Add a <code>SearchRequestLatency</code> P99 alarm with a threshold set above your normal operating range but below your SLA breach threshold; a cold start event will trigger this alarm before it breaches the SLA.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Anti-Patterns</h2>
+  <div class="anti-patterns">
+    <ul>
+      <li>Not pre-creating index mappings before bulk ingestion causes dynamic mapping conflicts. A field mapped as <code>text</code> by dynamic mapping cannot be re-mapped to <code>keyword</code> without re-indexing all affected documents. Define mappings explicitly before the first document is indexed.</li>
+      <li>Storing large binary payloads (images, PDFs) as base64-encoded fields in AOSS documents instead of Amazon S3 with metadata indexing inflates document size, increases OCU consumption per query, and degrades search latency across the collection. Store binary content in S3 and index only extracted text and metadata in AOSS.</li>
+      <li>Not accounting for AOSS cold start latency in latency-sensitive applications causes SLA breaches on the first query after an idle period. An application with a P99 latency SLA that does not implement a warm-up strategy will breach its SLA on the first query after inactivity.</li>
+      <li>Using default k-NN parameters without tuning for embedding dimensionality and query volume produces suboptimal recall and elevated latency. Default parameters are not optimized for any specific embedding model or corpus size; evaluate the auto-optimize feature or tune parameters against a representative query set before production deployment.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ PILLAR 05 -->
+<section id="pillar-05">
+  <div class="pillar-badge">Pillar 05</div>
+  <h1>Cost Optimization</h1>
+  <div class="section-intro">
+    <p>Amazon OpenSearch Serverless (AOSS) pricing is OCU-hour based with no Reserved pricing option. The minimum floor is 0.5 OCU per compute set: 1 OCU total without redundancy, 2 OCUs total with redundancy. Collections with unique AWS Key Management Service (KMS) keys cannot share OCUs, which means each additional collection with a distinct KMS key multiplies the minimum cost floor. Collection Groups, generally available February 2026, allow collections with separate KMS keys to share OCU resources within a security boundary. AWS Database Savings Plans, announced at re:Invent 2025, provide up to 35% savings on serverless OCU-hour costs for a 1-year hourly spend commitment. This pillar covers nine sub-domains: cost visibility, right-sizing via redundancy control, commitment discounts, storage cost via lifecycle policies, multi-tenancy via Collection Groups, collection design, alerting, tagging, and vector storage efficiency.</p>
+  </div>
+
+  <h2>Design Principles</h2>
+  <ul>
+    <li>Track OCU costs per collection using AWS Cost Explorer or AWS Cost and Usage Reports (CUR) with AOSS-specific dimensions.</li>
+    <li>Disable redundancy for all non-production collections; the floor drops from 2 OCUs to 1 OCU per collection.</li>
+    <li>Evaluate AWS Database Savings Plans for steady workloads; a 1-year hourly commitment reduces OCU-hour costs by up to 35%.</li>
+    <li>Configure data lifecycle policies on time series collections; unbounded data accumulation is the primary driver of unexpected storage cost growth.</li>
+    <li>Use Collection Groups for multi-tenant workloads with separate KMS keys to share OCU resources within a security boundary.</li>
+    <li>Consolidate indexes into collections where the access pattern and security boundary permit; each collection with a unique KMS key instantiates its own OCU pool.</li>
+  </ul>
+
+  <h2>Provisioned vs. Serverless Contrast</h2>
+  <table>
+    <thead><tr><th>Feature/Behavior</th><th>Amazon OpenSearch Service (Provisioned)</th><th>Amazon OpenSearch Serverless</th></tr></thead>
+    <tbody>
+      <tr><td>Pricing model</td><td>Instance-hours plus EBS storage; 1-year and 3-year Reserved Instance discounts available</td><td>OCU-hours consumed; no Reserved pricing option; minimum floor is 0.5 OCU per compute set. See the <a href="https://aws.amazon.com/opensearch-service/pricing/" target="_blank" rel="noopener noreferrer">Amazon OpenSearch Service pricing page</a> for current rates.</td></tr>
+      <tr><td>Cost predictability</td><td>Reserved Instances yield a fixed, predictable monthly cost</td><td>Variable; scales with actual OCU consumption; more cost-efficient for spiky or intermittent workloads.</td></tr>
+      <tr><td>Idle cost floor</td><td>EBS storage charges continue when a domain is stopped</td><td>Minimum OCU floor applies even with no activity: 0.5 OCU indexing + 0.5 OCU search without redundancy, or 1 OCU indexing + 1 OCU search with redundancy.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Review Questions</h2>
+
+  <!-- RQ1 -->
+  <div class="accordion-card" id="p05-rq1">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ1: Cost Tracking</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Confirm whether AWS Cost Explorer or CUR with AOSS-specific dimensions is used to track OCU costs per collection. Without cost tracking, you cannot identify which collections drive the most spend or detect unexpected cost growth early enough to act.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Enable AWS Cost Explorer and filter by the <code>aws:opensearchservice</code> service dimension to view AOSS OCU costs per collection. (<a href="https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html" target="_blank" rel="noopener noreferrer">AWS Cost Explorer documentation</a>)</li>
+        <li>Configure CUR with resource-level granularity to attribute OCU costs to individual collections and environments. (<a href="https://aws.amazon.com/blogs/big-data/amazon-opensearch-serverless-cost-effective-search-capabilities-at-any-scale/" target="_blank" rel="noopener noreferrer">Amazon OpenSearch Serverless cost-effective search blog</a>)</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Enable Cost Explorer and create a saved filter for AOSS to review OCU spend weekly.</li>
+        <li>Set up CUR delivery to an S3 bucket and query it with Amazon Athena to produce per-collection cost reports.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ2 -->
+  <div class="accordion-card" id="p05-rq2">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ2: Non-Production Redundancy</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Confirm whether redundancy is disabled for non-production collections. With redundancy disabled, the OCU floor is 1 OCU total (0.5 OCU indexing + 0.5 OCU search). With redundancy enabled, the floor is 2 OCUs total. Non-production collections rarely require the availability guarantees that redundancy provides.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Set <code>StandbyReplicas: DISABLED</code> on all development, staging, and test collections to halve the idle OCU floor. (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-scaling.html" target="_blank" rel="noopener noreferrer">Amazon OpenSearch Serverless scaling documentation</a>)</li>
+        <li>Review the June 2024 announcement on reduced entry cost for AOSS collection types to understand the per-collection-type floor behavior. (<a href="https://aws.amazon.com/about-aws/whats-new/2024/06/amazon-opensearch-serverless-entry-cost-half-collection-types/" target="_blank" rel="noopener noreferrer">Amazon OpenSearch Serverless entry cost reduction announcement</a>)</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Audit all collections and identify any non-production collection with <code>StandbyReplicas: ENABLED</code>; update each to <code>DISABLED</code> via IaC.</li>
+        <li>Add a policy check in your IaC pipeline that blocks non-production collections from being deployed with redundancy enabled.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ3 -->
+  <div class="accordion-card" id="p05-rq3">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ3: AWS Database Savings Plans</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Confirm whether AWS Database Savings Plans have been evaluated for this workload. Announced at re:Invent 2025, these plans provide up to 35% savings on serverless OCU-hour costs for a 1-year hourly spend commitment. They apply to workloads with stable OCU consumption over three or more months.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Review the AWS Database Savings Plans announcement to understand eligibility and commitment mechanics before purchasing. (<a href="https://aws.amazon.com/blogs/aws/introducing-database-savings-plans-for-aws-databases/" target="_blank" rel="noopener noreferrer">Introducing Database Savings Plans for AWS databases</a>)</li>
+        <li>Use the AWS Cost Explorer Savings Plans recommendations tool to estimate savings based on your trailing OCU consumption. (<a href="https://aws.amazon.com/opensearch-service/pricing/" target="_blank" rel="noopener noreferrer">Amazon OpenSearch Service pricing page</a>)</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Open the Cost Explorer Savings Plans recommendations page, select "Database Savings Plans", and review the recommended commitment amount. The tool analyzes your trailing usage and computes the commitment level that maximizes savings without over-committing. (<a href="https://aws.amazon.com/blogs/aws/introducing-database-savings-plans-for-aws-databases/" target="_blank" rel="noopener noreferrer">Introducing Database Savings Plans for AWS databases</a>)</li>
+        <li>Start with the recommended commitment amount from Cost Explorer rather than a manually calculated figure. Commit only to the portion of spend you are confident will persist; on-demand pricing covers any usage above the commitment. (<a href="https://aws.amazon.com/opensearch-service/pricing/" target="_blank" rel="noopener noreferrer">Amazon OpenSearch Service pricing page</a>)</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ4 -->
+  <div class="accordion-card" id="p05-rq4">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-high">High</span>
+        <span class="accordion-title">RQ4: Data Lifecycle Policies</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Confirm whether data lifecycle policies are configured for all time series collections. Without a lifecycle policy, time series data accumulates indefinitely, and storage costs grow without bound. AOSS native data lifecycle policies support retention periods from 24 hours to 3,650 days and apply only to time series collections.</p>
+      <p><strong>Risk Level: High</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Define a <code>MinIndexRetention</code> value on every time series collection that matches the business retention requirement, not an open-ended default. (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-lifecycle.html" target="_blank" rel="noopener noreferrer">Amazon OpenSearch Serverless lifecycle documentation</a>)</li>
+        <li>Review retention requirements with data owners before setting the policy; a policy that is too short causes data loss, and one that is too long wastes storage OCUs.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Audit all time series collections for the presence of a data lifecycle policy; flag any collection without one as a cost risk.</li>
+        <li>Add a lifecycle policy resource to every time series collection in your IaC templates and enforce it via a pipeline policy check.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ5 -->
+  <div class="accordion-card" id="p05-rq5">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ5: Collection Groups</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Confirm whether Collection Groups have been evaluated for multi-tenant workloads that use separate KMS keys per tenant. Collections with unique KMS keys cannot share OCUs; each collection instantiates its own OCU pool. Collection Groups, generally available February 2026, allow collections with separate KMS keys to share OCU resources within a defined security boundary.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Evaluate Collection Groups for any architecture where multiple tenants each require a dedicated KMS key but share a common access pattern and security boundary. (<a href="https://aws.amazon.com/about-aws/whats-new/2026/02/amazon-opensearch-serverless-supports-collection-groups/" target="_blank" rel="noopener noreferrer">Amazon OpenSearch Serverless Collection Groups announcement</a>)</li>
+        <li>Document the security boundary for each Collection Group to confirm that OCU sharing does not violate tenant isolation requirements.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Identify all multi-tenant collection sets where each tenant has a unique KMS key; calculate the OCU floor reduction achievable by migrating to a Collection Group.</li>
+        <li>Pilot a Collection Group with two tenants in a non-production environment before migrating production workloads.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ6 -->
+  <div class="accordion-card" id="p05-rq6">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ6: Collection Consolidation</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Confirm whether the workload creates one collection per index when a single collection with multiple indexes would suffice. Each collection with a unique KMS key instantiates its own OCU pool. Unnecessary collection proliferation multiplies the minimum cost floor by the number of collections.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Group indexes that share the same access pattern, security boundary, and KMS key into a single collection to share the OCU pool. (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-overview.html" target="_blank" rel="noopener noreferrer">Amazon OpenSearch Serverless overview</a>)</li>
+        <li>Review the AOSS cost-effective search blog for collection design patterns that minimize OCU floor costs. (<a href="https://aws.amazon.com/blogs/big-data/amazon-opensearch-serverless-cost-effective-search-capabilities-at-any-scale/" target="_blank" rel="noopener noreferrer">Amazon OpenSearch Serverless cost-effective search blog</a>)</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Inventory all collections and their indexes; identify any collection that contains only one index and has no security or access pattern reason to be isolated.</li>
+        <li>Consolidate eligible single-index collections into shared collections via a re-indexing plan, then decommission the original collections.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ7 -->
+  <div class="accordion-card" id="p05-rq7">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ7: AWS Budgets Alerts</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Confirm whether AWS Budgets alerts are configured for Amazon OpenSearch Serverless spending. Without budget alerts, unexpected OCU cost growth goes undetected until the monthly bill arrives. A budget alert at 80% of the expected monthly spend gives you time to investigate before the threshold is breached.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Create an AWS Budgets cost budget scoped to the <code>Amazon OpenSearch Service</code> service with a monthly threshold and an alert at 80% of the forecasted amount. (<a href="https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html" target="_blank" rel="noopener noreferrer">AWS Budgets documentation</a>)</li>
+        <li>Configure a second alert at 100% of the budget to trigger an immediate notification when the threshold is exceeded.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Create a budget for each environment (production, staging, development) with thresholds derived from the trailing 30-day average OCU spend. Monitor Amazon OpenSearch Serverless spending per environment to detect anomalies early.</li>
+        <li>Route budget alert notifications to a team Slack channel or PagerDuty integration via Amazon SNS so the alert reaches the on-call engineer immediately.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ8 -->
+  <div class="accordion-card" id="p05-rq8">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-low">Low</span>
+        <span class="accordion-title">RQ8: Cost Allocation Tags</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Confirm whether all AOSS collections are tagged with cost allocation tags. Without tags, you cannot attribute AOSS costs to specific teams, applications, or environments in Cost Explorer or CUR. All AOSS costs appear as a single line item, making it impossible to identify which team or application drives the most spend.</p>
+      <p><strong>Risk Level: Low</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Apply cost allocation tags (for example, <code>Environment</code>, <code>Team</code>, <code>Application</code>) to every AOSS collection at creation time via IaC. (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/tag-collection.html" target="_blank" rel="noopener noreferrer">Tagging Amazon OpenSearch Serverless collections</a>)</li>
+        <li>Activate the tags as cost allocation tags in the AWS Billing console so they appear as filterable dimensions in Cost Explorer.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Audit all existing collections for missing or inconsistent tags using AWS Config or a CUR query; remediate gaps via IaC updates.</li>
+        <li>Add a tag compliance check to your IaC pipeline that blocks collection creation if required cost allocation tags are absent.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ9 -->
+  <div class="accordion-card" id="p05-rq9">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ9: Vector Quantization</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Confirm whether kNN Byte Vector (int8 quantization) is evaluated for vector search collections. int8 quantization reduces vector storage size by up to 4x compared to float32, which reduces OCU consumption for vector search workloads. The tradeoff is a small reduction in recall quality that is acceptable for many production use cases.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Evaluate kNN Byte Vector (int8) as the default vector data type for new vector search collections; measure recall against your ground-truth evaluation dataset before committing. (<a href="https://aws.amazon.com/about-aws/whats-new/2025/08/amazon-opensearch-serverless-knnbytevector-newdatatypes/" target="_blank" rel="noopener noreferrer">Amazon OpenSearch Serverless kNN Byte Vector announcement</a>)</li>
+        <li>Review the AOSS vector search documentation for supported data types and quantization options before selecting a vector field mapping.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Run a side-by-side benchmark comparing float32 and int8 vector indexes on your corpus using OpenSearch Benchmark; measure recall at k=10 and OCU consumption per query.</li>
+        <li>If recall meets your threshold with int8, re-index the production corpus using the kNN Byte Vector field type and decommission the float32 index.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Anti-Patterns</h2>
+  <div class="anti-patterns">
+    <ul>
+      <li>Creating one collection per index when a single collection with multiple indexes would suffice. Each collection with a unique KMS key instantiates its own OCU pool, multiplying the minimum cost floor by the number of collections. Consolidate indexes that share the same access pattern and security boundary into a single collection.</li>
+      <li>Running non-production collections with redundancy enabled outside business hours. Redundancy doubles the OCU floor; disabling it for non-production collections during off-hours reduces the idle cost floor by half. Set <code>StandbyReplicas: DISABLED</code> on all non-production collections and enforce this via IaC policy checks.</li>
+      <li>Not tagging AOSS collections with cost allocation tags, preventing per-team cost attribution. Without tags, all AOSS costs appear as a single line item in Cost Explorer, making it impossible to identify which team or application drives the most spend. Apply <code>Environment</code>, <code>Team</code>, and <code>Application</code> tags at collection creation and activate them as cost allocation tags in the AWS Billing console.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ PILLAR 06 -->
+<section id="pillar-06">
+  <div class="pillar-badge">Pillar 06</div>
+  <h1>Sustainability</h1>
+  <div class="section-intro">
+    <p>Amazon OpenSearch Serverless (AOSS) operators cannot select Graviton instances or specific hardware; AWS manages the underlying infrastructure. Sustainability improvements come from efficient query and indexing patterns that reduce OCU consumption, and from data lifecycle policies that reduce the energy required to replicate stored data across Availability Zones. OCU consumption scales toward the minimum floor during idle periods but does not reach zero. This pillar covers eight sub-domains: region selection, data retention, query efficiency (general), query efficiency (vector), ingestion efficiency, idle resources, vector storage efficiency, and binary storage efficiency.</p>
+  </div>
+
+  <h2>Design Principles</h2>
+  <ul>
+    <li>Deploy in AWS regions with higher renewable energy proportions when data residency requirements permit.</li>
+    <li>Configure data lifecycle policies on time series collections to remove data beyond its useful life.</li>
+    <li>Use pre-filtering, pagination, and field projection to reduce OCU consumption per query.</li>
+    <li>Use bulk indexing APIs to reduce API call overhead per document indexed.</li>
+    <li>Disable redundancy for non-production collections outside active development periods.</li>
+  </ul>
+
+  <h2>Provisioned vs. Serverless Contrast</h2>
+  <table>
+    <thead><tr><th>Feature/Behavior</th><th>Amazon OpenSearch Service (Provisioned)</th><th>Amazon OpenSearch Serverless</th></tr></thead>
+    <tbody>
+      <tr><td>Idle resource energy waste</td><td>Idle instances consume full instance-hour cost and energy even with zero queries</td><td>OCU consumption scales toward the minimum floor during idle periods, reducing but not eliminating idle energy waste (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-scaling.html" target="_blank" rel="noopener noreferrer">AOSS capacity management</a>)</td></tr>
+      <tr><td>Infrastructure control</td><td>Operators can right-size instances and select Graviton-based instance types for better energy efficiency</td><td>AWS manages the underlying hardware; operators cannot select Graviton or specific hardware; sustainability improvements come from efficient query and indexing patterns (<a href="https://docs.aws.amazon.com/wellarchitected/latest/sustainability-pillar/sustainability-pillar.html" target="_blank" rel="noopener noreferrer">AWS Sustainability Pillar</a>)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Review Questions</h2>
+
+  <!-- RQ1 -->
+  <div class="accordion-card" id="p06-rq1">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-low">Low</span>
+        <span class="accordion-title">RQ1: Region Selection</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Confirm whether AOSS collections are deployed in AWS regions with higher renewable energy proportions when data residency requirements permit. Use the AWS Customer Carbon Footprint Tool to compare carbon intensity across regions before selecting a deployment region. Where data residency rules do not constrain region choice, a lower-carbon region reduces the environmental impact of every OCU-hour consumed.</p>
+      <p><strong>Risk Level: Low</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Review the AWS global infrastructure sustainability page to identify regions powered by higher proportions of renewable energy before selecting a deployment region. (<a href="https://docs.aws.amazon.com/wellarchitected/latest/sustainability-pillar/sustainability-pillar.html" target="_blank" rel="noopener noreferrer">AWS Sustainability Pillar: Region selection</a>)</li>
+        <li>Use the AWS Customer Carbon Footprint Tool to compare estimated carbon emissions across candidate regions for your workload. (<a href="https://aws.amazon.com/aws-cost-management/aws-customer-carbon-footprint-tool/" target="_blank" rel="noopener noreferrer">AWS Customer Carbon Footprint Tool</a>)</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Document the data residency constraints for each AOSS collection; for collections with no residency constraint, evaluate whether a lower-carbon region is viable.</li>
+        <li>Run the AWS Customer Carbon Footprint Tool quarterly and record the carbon intensity of your active AOSS regions as a sustainability metric.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ2 -->
+  <div class="accordion-card" id="p06-rq2">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ2: Data Lifecycle Policies</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Confirm whether data lifecycle policies are configured to delete expired data and reduce storage replication energy. Retaining data beyond its useful life wastes OCU storage and increases the energy required to replicate that data across Availability Zones. AOSS native data lifecycle policies support retention periods from 24 hours to 3,650 days and apply only to time series collections.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Define a <code>MinIndexRetention</code> value on every time series collection that matches the business retention requirement; do not leave retention open-ended. (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-lifecycle.html" target="_blank" rel="noopener noreferrer">Amazon OpenSearch Serverless lifecycle documentation</a>)</li>
+        <li>Review retention requirements with data owners before setting the policy; a policy that is too short causes data loss, and one that is too long wastes storage OCUs and replication energy.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Audit all time series collections for the presence of a data lifecycle policy; flag any collection without one as a sustainability and cost risk.</li>
+        <li>Add a lifecycle policy resource to every time series collection in your IaC templates and enforce it via a pipeline policy check.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ3 -->
+  <div class="accordion-card" id="p06-rq3">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ3: Efficient Query Patterns (General)</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Confirm whether pre-filtering, pagination, and field projection are used to reduce OCU consumption per query. Full <code>_source</code> retrieval without filters on large documents increases OCU consumption per query. Returning only the fields the application needs, and paginating large result sets, reduces the compute work per request.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Use the <code>_source</code> includes parameter or <code>fields</code> parameter to return only the fields required by the application, rather than retrieving the full document source.</li>
+        <li>Apply term and range filters before full-text or k-NN queries to reduce the number of documents scored or ranked per request.</li>
+        <li>Use <code>search_after</code> pagination instead of deep <code>from</code>/<code>size</code> offsets; deep pagination scans and discards large result windows, consuming OCUs without returning useful data.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Audit query patterns in your application code; identify any query that retrieves the full <code>_source</code> when only a subset of fields is used downstream.</li>
+        <li>Add field projection to all queries that do not require the full document; measure the OCU reduction using <code>SearchOCU</code> in the <code>AWS/AOSS</code> CloudWatch namespace before and after the change.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ4 -->
+  <div class="accordion-card" id="p06-rq4">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ4: Bulk Indexing</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Confirm whether bulk indexing APIs are used to reduce per-document compute overhead. Single-document index calls at scale generate one API call per document, consuming more OCUs than equivalent bulk requests. Batching documents into bulk requests reduces the number of API round-trips and the indexing OCU cost per document.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Use the OpenSearch bulk API for all high-throughput ingestion; batch documents into requests of 5 to 15 MB or 500 to 1,000 documents, whichever limit is reached first.</li>
+        <li>Monitor <code>IndexingOCU</code> in the <code>AWS/AOSS</code> namespace before and after switching to bulk indexing to confirm the OCU reduction.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Identify any ingestion path that calls the single-document index API in a loop; refactor it to accumulate documents and flush via the bulk API.</li>
+        <li>Set a bulk batch size target in your ingestion pipeline configuration and enforce it via code review or integration tests.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ5 -->
+  <div class="accordion-card" id="p06-rq5">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-low">Low</span>
+        <span class="accordion-title">RQ5: Non-Production Idle Resources</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Confirm whether redundancy is disabled or non-production collections are decommissioned when not in active use. Active standby replicas outside business hours consume OCUs and energy for workloads that serve no traffic. With redundancy enabled, the OCU floor is 2 OCUs total; with redundancy disabled, the floor is 1 OCU total.</p>
+      <p><strong>Risk Level: Low</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Set <code>StandbyReplicas: DISABLED</code> on all development, staging, and test collections to halve the idle OCU floor and reduce replication energy outside business hours.</li>
+        <li>Decommission non-production collections that are not actively used in a sprint or test cycle; recreate them from IaC when needed.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Audit all collections and identify any non-production collection with <code>StandbyReplicas: ENABLED</code>; update each to <code>DISABLED</code> via IaC.</li>
+        <li>Add a policy check in your IaC pipeline that blocks non-production collections from being deployed with redundancy enabled.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ6 -->
+  <div class="accordion-card" id="p06-rq6">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-low">Low</span>
+        <span class="accordion-title">RQ6: Vector Quantization</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Confirm whether vector quantization is evaluated for vector search collections where recall requirements permit. int8 quantization reduces vector storage size by up to 4x compared to float32, which reduces the energy required to store and replicate vectors across Availability Zones. The tradeoff is a small reduction in recall quality that is acceptable for many production workloads.</p>
+      <p><strong>Risk Level: Low</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Evaluate kNN Byte Vector (int8) as the default vector data type for new vector search collections; measure recall against your ground-truth evaluation dataset before committing. (<a href="https://aws.amazon.com/about-aws/whats-new/2025/08/amazon-opensearch-serverless-knnbytevector-newdatatypes/" target="_blank" rel="noopener noreferrer">Amazon OpenSearch Serverless kNN Byte Vector announcement</a>)</li>
+        <li>Review the AOSS vector search documentation for supported data types and quantization options before selecting a vector field mapping.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Run a side-by-side benchmark comparing float32 and int8 vector indexes on your corpus; measure recall at k=10 and OCU consumption per query before deciding.</li>
+        <li>If recall meets your threshold with int8, re-index the production corpus using the kNN Byte Vector field type and decommission the float32 index.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ7 -->
+  <div class="accordion-card" id="p06-rq7">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ7: Metadata Filtering on Vector Search</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Confirm whether metadata filtering is applied on vector search queries to scope retrieval before k-NN ranking. Without pre-filtering, k-NN ranking scans the full vector index, consuming more OCUs per query than a filtered search. Applying term or range filters before k-NN ranking reduces the candidate set and the OCU cost per query.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Apply metadata pre-filters (term, range, or keyword filters) on vector search queries to reduce the candidate set before k-NN ranking. (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-vector-search.html" target="_blank" rel="noopener noreferrer">Amazon OpenSearch Serverless vector search documentation</a>)</li>
+        <li>Review the automatic semantic enrichment announcement to understand how AOSS can attach metadata to documents at ingest time, enabling more selective pre-filters at query time. (<a href="https://aws.amazon.com/about-aws/whats-new/2025/08/amazon-opensearch-serverless-introduces-automatic-semantic-enrichment/" target="_blank" rel="noopener noreferrer">Amazon OpenSearch Serverless automatic semantic enrichment announcement</a>)</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Audit vector search queries in your application; identify any query that performs k-NN ranking across the full index without a pre-filter on a high-selectivity metadata field.</li>
+        <li>Add metadata fields (for example, <code>tenant_id</code>, <code>document_type</code>, <code>date_range</code>) to your index mapping and apply them as pre-filters on all vector search queries where the field has high selectivity.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RQ8 -->
+  <div class="accordion-card" id="p06-rq8">
+    <div class="accordion-header" onclick="toggleQ(this)">
+      <div class="accordion-header-left">
+        <span class="risk-badge risk-medium">Medium</span>
+        <span class="accordion-title">RQ8: Binary Storage Efficiency</span>
+      </div>
+      <span class="accordion-chevron">&#9660;</span>
+    </div>
+    <div class="accordion-body">
+      <p>Confirm whether large binary payloads (images, PDFs, audio) are stored in Amazon S3 with only extracted text and metadata indexed in AOSS. Storing binary content directly in AOSS documents wastes OCU storage and increases the energy required to replicate that data across Availability Zones. S3 is purpose-built for object storage and is more energy-efficient per byte stored than an OCU-backed search index.</p>
+      <p><strong>Risk Level: Medium</strong></p>
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Store binary assets (images, PDFs, audio files) in Amazon S3 and index only the extracted text, metadata, and an S3 object reference in AOSS. (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-indexing.html" target="_blank" rel="noopener noreferrer">Amazon OpenSearch Serverless indexing documentation</a>)</li>
+        <li>Use Amazon S3 as the source of truth for binary content; include the S3 URI as a metadata field in the AOSS document so the application can retrieve the original asset when needed.</li>
+      </ul>
+      <h3>Improvement Plan</h3>
+      <ul>
+        <li>Audit your AOSS index mappings for fields that store base64-encoded binary content or large byte arrays; replace them with S3 object references.</li>
+        <li>Update your ingestion pipeline to upload binary assets to S3 first, then index the extracted text and S3 URI into AOSS; measure the OCU storage reduction after migration.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Anti-Patterns</h2>
+  <div class="anti-patterns">
+    <ul>
+      <li>Retaining time series data indefinitely without a data lifecycle policy. Unbounded data accumulation wastes OCU storage and increases replication energy across Availability Zones. Define a <code>MinIndexRetention</code> value on every time series collection and enforce it via IaC. (<a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-lifecycle.html" target="_blank" rel="noopener noreferrer">Amazon OpenSearch Serverless lifecycle documentation</a>)</li>
+      <li>Storing full-precision float32 vectors without evaluating quantization options. Full-precision vectors consume 4x more storage than int8 quantized vectors; the additional storage increases replication energy without a corresponding recall benefit for many workloads. Evaluate kNN Byte Vector (int8) against your recall threshold before committing to float32.</li>
+      <li>Running non-production collections with redundancy enabled outside business hours. Active standby replicas outside business hours consume OCUs and energy for workloads that serve no traffic. Set <code>StandbyReplicas: DISABLED</code> on all non-production collections and enforce this via IaC policy checks.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ GLOSSARY -->
+<section id="glossary">
+  <h1>Glossary</h1>
+  <table>
+    <thead><tr><th>Term</th><th>Definition</th></tr></thead>
+    <tbody>
+      <tr><td>AOSS</td><td>Amazon OpenSearch Serverless; a serverless deployment option for Amazon OpenSearch Service that removes cluster management and scales compute via OpenSearch Compute Units (OCUs).</td></tr>
+      <tr><td>OCU</td><td>OpenSearch Compute Unit; each OCU is a combination of 6 GiB of memory, corresponding vCPU, and data transfer to Amazon S3. The smallest billable unit is 0.5 OCU. The default account-level maximum is 10 OCUs for indexing and 10 OCUs for search, configurable up to 1,700 OCUs each.</td></tr>
+      <tr><td>Collection</td><td>The primary resource in AOSS; a logical grouping of one or more indexes that share a collection type, encryption policy, network policy, and data access policy.</td></tr>
+      <tr><td>Collection Type</td><td>The immutable classification of a collection: Search (full-text and ad-hoc queries), Time Series (append-heavy time-ordered data), or Vector Search (embedding similarity workloads). Cannot be changed after creation.</td></tr>
+      <tr><td>Data Access Policy</td><td>An AOSS policy that grants IAM principals or SAML identities specific index-level permissions (for example, <code>aoss:ReadDocument</code>, <code>aoss:WriteDocument</code>) on named index patterns within a collection.</td></tr>
+      <tr><td>Network Policy</td><td>An AOSS policy that controls whether a collection endpoint is reachable from the public internet (<code>AllowFromPublic</code>) or only from specified VPC endpoints (<code>SourceVPCEs</code>). Can be updated after collection creation.</td></tr>
+      <tr><td>Encryption Policy</td><td>An AOSS policy that specifies whether a collection is encrypted with an AWS-owned KMS key (<code>AWS_OWNED_KMS_KEY</code>) or a customer-managed KMS key. Every collection is encrypted at rest by default.</td></tr>
+      <tr><td>VPC Endpoint</td><td>An AWS interface endpoint that allows resources inside a VPC to reach the AOSS collection endpoint without traversing the public internet.</td></tr>
+      <tr><td>VPCE</td><td>Abbreviation for VPC Endpoint; used in AOSS network policy syntax as <code>SourceVPCEs</code>.</td></tr>
+      <tr><td>Index</td><td>A named data structure within an AOSS collection that stores documents and their field mappings. Multiple indexes can exist within a single collection.</td></tr>
+      <tr><td>k-NN</td><td>k-Nearest Neighbor; a vector similarity search algorithm used in AOSS Vector Search collections to find the k most similar vectors to a query vector. AOSS supports up to 16,000 dimensions.</td></tr>
+      <tr><td>Standby Replicas</td><td>The Enable redundancy setting (API: <code>StandbyReplicas</code>) controls whether active standby replicas are maintained. Disabling redundancy reduces the OCU floor but lowers availability.</td></tr>
+      <tr><td>SAML</td><td>Security Assertion Markup Language; a federation protocol used in AOSS to authenticate human users to OpenSearch Dashboards via an external identity provider. Applies only to browser-based Dashboards access, not API operations.</td></tr>
+      <tr><td>CloudWatch</td><td>Amazon CloudWatch; the AWS monitoring service used to collect AOSS metrics (<code>SearchOCU</code>, <code>IndexingOCU</code>, <code>SearchRequestLatency</code>, <code>IngestionRequestLatency</code>, <code>SearchRequestErrors</code>, <code>IngestionRequestErrors</code>) in the <code>AWS/AOSS</code> namespace.</td></tr>
+      <tr><td>CloudTrail</td><td>AWS CloudTrail; the AWS audit logging service that records AOSS management API calls by default. Data events (indexing and search operations) require explicit configuration.</td></tr>
+      <tr><td>IAM</td><td>AWS Identity and Access Management; the service that controls which AWS principals can perform AOSS control plane actions (<code>aoss:CreateCollection</code>, <code>aoss:DeleteCollection</code>) and grants the <code>aoss:APIAccessAll</code> permission required to call collection endpoints.</td></tr>
+      <tr><td>KMS</td><td>AWS Key Management Service; the service used to create and manage customer-managed encryption keys for AOSS collections.</td></tr>
+      <tr><td>S3</td><td>Amazon Simple Storage Service; used as the durable source-of-truth for AOSS source data and as the storage backend for AOSS automatic snapshots.</td></tr>
+      <tr><td>OpenSearch Dashboard</td><td>The browser-based visualization and query interface for AOSS collections. Human access is authenticated via SAML; API access uses IAM.</td></tr>
+      <tr><td>OpenSearch Service Provisioned</td><td>Amazon OpenSearch Service in provisioned mode; the predecessor deployment model where operators configure instance types, shard counts, AZ placement, and cluster topology.</td></tr>
+      <tr><td>Lens</td><td>A custom AWS Well-Architected Framework lens; a set of review questions, best practices, and improvement plans tailored to a specific technology or workload type, used within the AWS Well-Architected Tool.</td></tr>
+      <tr><td>Well-Architected Tool</td><td>The AWS Well-Architected Tool; a service in the AWS console that guides workload reviews against the AWS Well-Architected Framework pillars and custom lenses.</td></tr>
+      <tr><td>Risk Level</td><td>A classification assigned to each review question indicating the severity of the gap if the best practice is not followed: High (significant risk to availability, security, or cost), Medium (moderate risk), or Low (minor risk).</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================ SOURCES -->
+<section id="sources">
+  <h1>Sources</h1>
+
+  <h2>Pillar 1: Operational Excellence</h2>
+  <ul>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/monitoring-cloudwatch.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/monitoring-cloudwatch.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-lifecycle.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-lifecycle.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/logging-using-cloudtrail.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/logging-using-cloudtrail.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-opensearchserverless-collection.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-opensearchserverless-collection.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-opensearchserverless-securitypolicy.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-opensearchserverless-securitypolicy.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-opensearchserverless-accesspolicy.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-opensearchserverless-accesspolicy.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-overview.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-overview.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/creating-opensearch-service-pipeline.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/creating-opensearch-service-pipeline.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-indexing.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-indexing.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-data-access.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-data-access.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-vector-search.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-vector-search.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-scaling.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-scaling.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/custom-packages.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/custom-packages.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/welcome.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/welcome.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/welcome.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/welcome.html</a></li>
+  </ul>
+
+  <h2>Pillar 2: Security</h2>
+  <ul>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-encryption.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-encryption.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-network.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-network.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-data-access.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-data-access.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/security-iam-serverless.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/security-iam-serverless.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-saml.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-saml.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-vpc.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-vpc.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/kms/latest/developerguide/overview.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/kms/latest/developerguide/overview.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/protecting-data-at-rest.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/protecting-data-at-rest.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/welcome.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/welcome.html</a></li>
+  </ul>
+
+  <h2>Pillar 3: Reliability</h2>
+  <ul>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-scaling.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-scaling.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-snapshots.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-snapshots.html</a></li>
+    <li><a href="https://aws.amazon.com/about-aws/whats-new/2025/08/amazon-opensearch-serverless-backup-restore/" target="_blank" rel="noopener noreferrer">https://aws.amazon.com/about-aws/whats-new/2025/08/amazon-opensearch-serverless-backup-restore/</a></li>
+    <li><a href="https://docs.aws.amazon.com/fis/latest/userguide/fis-actions-reference.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/fis/latest/userguide/fis-actions-reference.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-vector-search.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-vector-search.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-indexing.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-indexing.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/ingestion.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/ingestion.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/wellarchitected/latest/machine-learning-lens/wellarchitected-machine-learning-lens.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/wellarchitected/latest/machine-learning-lens/wellarchitected-machine-learning-lens.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/welcome.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/welcome.html</a></li>
+    <li><a href="https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/" target="_blank" rel="noopener noreferrer">https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/</a></li>
+  </ul>
+
+  <h2>Pillar 4: Performance Efficiency</h2>
+  <ul>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/monitoring-cloudwatch.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/monitoring-cloudwatch.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-indexing.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-indexing.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-vector-search.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-vector-search.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-scaling.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-scaling.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-overview.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-overview.html</a></li>
+    <li><a href="https://opensearch.org/docs/latest/benchmark/user-guide/install-and-configure/configuring-benchmark/" target="_blank" rel="noopener noreferrer">https://opensearch.org/docs/latest/benchmark/user-guide/install-and-configure/configuring-benchmark/</a></li>
+    <li><a href="https://aws.amazon.com/about-aws/whats-new/2025/12/amazon-opensearch-service-gpu-accelerated-auto-optimized-vector-indexes/" target="_blank" rel="noopener noreferrer">https://aws.amazon.com/about-aws/whats-new/2025/12/amazon-opensearch-service-gpu-accelerated-auto-optimized-vector-indexes/</a></li>
+    <li><a href="https://aws.amazon.com/about-aws/whats-new/2025/08/amazon-opensearch-serverless-ai-connectors-hybrid-search/" target="_blank" rel="noopener noreferrer">https://aws.amazon.com/about-aws/whats-new/2025/08/amazon-opensearch-serverless-ai-connectors-hybrid-search/</a></li>
+    <li><a href="https://aws.amazon.com/blogs/big-data/auto-optimize-your-amazon-opensearch-service-vector-database/" target="_blank" rel="noopener noreferrer">https://aws.amazon.com/blogs/big-data/auto-optimize-your-amazon-opensearch-service-vector-database/</a></li>
+  </ul>
+
+  <h2>Pillar 5: Cost Optimization</h2>
+  <ul>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-scaling.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-scaling.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-lifecycle.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-lifecycle.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-overview.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-overview.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-vector-search.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-vector-search.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/tag-collection.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/tag-collection.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html</a></li>
+    <li><a href="https://aws.amazon.com/opensearch-service/pricing/" target="_blank" rel="noopener noreferrer">https://aws.amazon.com/opensearch-service/pricing/</a></li>
+    <li><a href="https://aws.amazon.com/about-aws/whats-new/2024/06/amazon-opensearch-serverless-entry-cost-half-collection-types/" target="_blank" rel="noopener noreferrer">https://aws.amazon.com/about-aws/whats-new/2024/06/amazon-opensearch-serverless-entry-cost-half-collection-types/</a></li>
+    <li><a href="https://aws.amazon.com/about-aws/whats-new/2026/02/amazon-opensearch-serverless-supports-collection-groups/" target="_blank" rel="noopener noreferrer">https://aws.amazon.com/about-aws/whats-new/2026/02/amazon-opensearch-serverless-supports-collection-groups/</a></li>
+    <li><a href="https://aws.amazon.com/blogs/aws/introducing-database-savings-plans-for-aws-databases/" target="_blank" rel="noopener noreferrer">https://aws.amazon.com/blogs/aws/introducing-database-savings-plans-for-aws-databases/</a></li>
+    <li><a href="https://aws.amazon.com/blogs/big-data/amazon-opensearch-serverless-cost-effective-search-capabilities-at-any-scale/" target="_blank" rel="noopener noreferrer">https://aws.amazon.com/blogs/big-data/amazon-opensearch-serverless-cost-effective-search-capabilities-at-any-scale/</a></li>
+    <li><a href="https://aws.amazon.com/about-aws/whats-new/2025/08/amazon-opensearch-serverless-knnbytevector-newdatatypes/" target="_blank" rel="noopener noreferrer">https://aws.amazon.com/about-aws/whats-new/2025/08/amazon-opensearch-serverless-knnbytevector-newdatatypes/</a></li>
+  </ul>
+
+  <h2>Pillar 6: Sustainability</h2>
+  <ul>
+    <li><a href="https://docs.aws.amazon.com/wellarchitected/latest/sustainability-pillar/sustainability-pillar.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/wellarchitected/latest/sustainability-pillar/sustainability-pillar.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-scaling.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-scaling.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-lifecycle.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-lifecycle.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-indexing.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-indexing.html</a></li>
+    <li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-vector-search.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-vector-search.html</a></li>
+    <li><a href="https://aws.amazon.com/aws-cost-management/aws-customer-carbon-footprint-tool/" target="_blank" rel="noopener noreferrer">https://aws.amazon.com/aws-cost-management/aws-customer-carbon-footprint-tool/</a></li>
+    <li><a href="https://aws.amazon.com/about-aws/whats-new/2025/08/amazon-opensearch-serverless-knnbytevector-newdatatypes/" target="_blank" rel="noopener noreferrer">https://aws.amazon.com/about-aws/whats-new/2025/08/amazon-opensearch-serverless-knnbytevector-newdatatypes/</a></li>
+    <li><a href="https://aws.amazon.com/about-aws/whats-new/2025/08/amazon-opensearch-serverless-introduces-automatic-semantic-enrichment/" target="_blank" rel="noopener noreferrer">https://aws.amazon.com/about-aws/whats-new/2025/08/amazon-opensearch-serverless-introduces-automatic-semantic-enrichment/</a></li>
+    <li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html</a></li>
+  </ul>
+</section>
+
+  </main>
+</div>
+
+<script>
+  function toggleQ(el) {
+    var card = el.closest('.accordion-card');
+    card.classList.toggle('open');
+  }
+
+  // Scroll spy
+  var sections = [];
+  var sidebarLinks = [];
+
+  function initScrollSpy() {
+    sections = Array.from(document.querySelectorAll('section[id]'));
+    sidebarLinks = Array.from(document.querySelectorAll('#sidebar a'));
+  }
+
+  var sectionNames = {
+    'intro': 'Introduction',
+    'pillar-01': 'Pillar 01 - Operational Excellence',
+    'pillar-02': 'Pillar 02 - Security',
+    'pillar-03': 'Pillar 03 - Reliability',
+    'pillar-04': 'Pillar 04 - Performance Efficiency',
+    'pillar-05': 'Pillar 05 - Cost Optimization',
+    'pillar-06': 'Pillar 06 - Sustainability',
+    'glossary': 'Glossary',
+    'sources': 'Sources'
+  };
+
+  function onScroll() {
+    var scrollY = window.scrollY + 80;
+    var current = sections[0];
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].offsetTop <= scrollY) {
+        current = sections[i];
+      }
+    }
+    if (current) {
+      var id = current.id;
+      document.getElementById('topbar-section').textContent = sectionNames[id] || id;
+      sidebarLinks.forEach(function(a) {
+        a.classList.remove('active');
+        if (a.getAttribute('href') === '#' + id) {
+          a.classList.add('active');
+        }
+      });
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    initScrollSpy();
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    // Smooth scroll for sidebar links
+    sidebarLinks.forEach(function(a) {
+      a.addEventListener('click', function(e) {
+        var href = a.getAttribute('href');
+        if (href && href.startsWith('#')) {
+          e.preventDefault();
+          var target = document.querySelector(href);
+          if (target) {
+            window.scrollTo({ top: target.offsetTop - 56, behavior: 'smooth' });
+          }
+        }
+      });
+    });
+  });
+</script>
+</body>
+</html>
