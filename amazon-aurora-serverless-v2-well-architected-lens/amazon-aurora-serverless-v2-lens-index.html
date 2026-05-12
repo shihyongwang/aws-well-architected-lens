@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amazon Aurora Serverless v2 Well-Architected Lens</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.7;color:#1e293b;background:#f8f9fa}
+a{color:#0073bb;text-decoration:none}
+a:hover{text-decoration:underline}
+#topbar{position:fixed;top:0;left:0;right:0;height:44px;background:#1e40af;color:#fff;display:flex;align-items:center;padding:0 16px;z-index:200;font-size:13px;font-weight:600;letter-spacing:.3px}
+#topbar-title{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hamburger{display:none;background:none;border:none;color:#fff;font-size:22px;cursor:pointer;padding:4px 8px;margin-right:8px}
+#sidebar{position:fixed;top:44px;left:0;width:240px;bottom:0;background:#fff;border-right:1px solid #dde1e7;overflow-y:auto;z-index:100;scroll-behavior:smooth}
+#sidebar nav{padding:12px 0}
+#sidebar nav a{display:block;padding:7px 20px;font-size:13px;color:#333;border-left:3px solid transparent;transition:background .15s,border-color .15s}
+#sidebar nav a:hover,#sidebar nav a.active{background:#f0f4f8;border-left-color:#0073bb;color:#0073bb;text-decoration:none}
+#sidebar nav .nav-section{padding:10px 20px 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#888}
+#content{margin-left:240px;margin-top:44px;padding:32px 40px;max-width:1100px}
+.section{margin-bottom:48px}
+h1{font-size:26px;font-weight:700;margin-bottom:16px;color:#0d1117}
+h2{font-size:20px;font-weight:700;margin:32px 0 12px;color:#0d1117;border-bottom:2px solid #e1e4e8;padding-bottom:6px}
+h3{font-size:16px;font-weight:600;margin:0;color:#0d1117}
+p{margin-bottom:12px}
+ul,ol{margin:8px 0 12px 20px}
+li{margin-bottom:4px}
+table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:13px}
+th{background:#1e40af;color:#fff;padding:8px 12px;text-align:left;font-weight:600}
+td{padding:8px 12px;border-bottom:1px solid #e1e4e8;vertical-align:top}
+tr:nth-child(even) td{background:#f8f9fa}
+.pillar-section{margin-bottom:56px}
+.pillar-section h2{font-size:22px;color:#0d1117}
+.question-card{border:1px solid #dde1e7;border-radius:6px;margin-bottom:10px;overflow:hidden}
+.question-card summary{list-style:none;cursor:pointer;padding:12px 16px;background:#fff;display:flex;align-items:center;gap:10px;user-select:none}
+.question-card summary::-webkit-details-marker{display:none}
+.question-card summary:hover{background:#f5f8fc}
+.question-card[open] summary{background:#f0f4f8;border-bottom:1px solid #dde1e7}
+.q-title{flex:1;font-size:14px;font-weight:600;color:#0d1117}
+.badge{display:inline-block;padding:0.15em 0.6em;border-radius:999px;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;white-space:nowrap}
+.badge-high{background:#fee2e2;color:#dc2626}
+.badge-medium{background:#fef3c7;color:#d97706}
+.badge-low{background:#dcfce7;color:#16a34a}
+.tier-label{font-size:11px;color:#555;white-space:nowrap;background:#eef2f7;padding:2px 7px;border-radius:10px}
+.card-body{padding:14px 18px;background:#fff}
+.card-body p{font-size:14px;margin-bottom:10px}
+.card-body h4{font-size:13px;font-weight:700;margin:12px 0 6px;color:#333;text-transform:uppercase;letter-spacing:.4px}
+.card-body ul{margin:0 0 10px 18px}
+.card-body li{font-size:13px;margin-bottom:3px}
+.risk-tier-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.antipattern-list{list-style:none;margin:0;padding:0}
+.antipattern-list li{background:#fdf2f2;border-left:3px solid #c0392b;padding:8px 12px;margin-bottom:6px;border-radius:0 4px 4px 0;font-size:13px}
+.sources-pillar{margin-bottom:20px}
+.sources-pillar h3{font-size:15px;margin-bottom:8px;color:#333}
+.sources-pillar ul{margin:0 0 0 18px}
+.sources-pillar li{font-size:13px;margin-bottom:3px}
+.glossary-table td:first-child{font-weight:600;white-space:nowrap;width:220px;color:#0d1117}
+@media(max-width:767px){
+  #hamburger{display:block}
+  #sidebar{transform:translateX(-100%);transition:transform .25s}
+  #sidebar.open{transform:translateX(0)}
+  #content{margin-left:0;padding:20px 16px}
+}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <button id="hamburger" aria-label="Toggle navigation">&#9776;</button>
+  <span id="topbar-title">Amazon Aurora Serverless v2 Well-Architected Lens</span>
+</div>
+
+<div id="sidebar">
+  <nav>
+    <div class="nav-section">Overview</div>
+    <a href="#overview">Lens Summary</a>
+    <a href="#comparison">Serverless v2 vs. Provisioned</a>
+    <div class="nav-section">Pillars</div>
+    <a href="#pillar-01">1. Operational Excellence</a>
+    <a href="#pillar-02">2. Security</a>
+    <a href="#pillar-03">3. Reliability</a>
+    <a href="#pillar-04">4. Performance Efficiency</a>
+    <a href="#pillar-05">5. Cost Optimization</a>
+    <a href="#pillar-06">6. Sustainability</a>
+    <div class="nav-section">Reference</div>
+    <a href="#glossary">Glossary</a>
+    <a href="#sources">Sources</a>
+  </nav>
+</div>
+
+<main id="content">
+
+<!-- OVERVIEW -->
+<section class="section" id="overview">
+<h1>Amazon Aurora Serverless v2 Well-Architected Lens</h1>
+<p><em>Last Reviewed: 2026-05</em></p>
+<p>This lens provides a structured review framework for Amazon Aurora running on Serverless v2 compute. It covers all six pillars of the AWS Well-Architected Framework, adapted to Serverless v2-specific behaviors: ACU-based auto-scaling, fixed <code>max_connections</code> derived from maximum ACU, cluster parameter group governance, Database Insights (successor to Performance Insights), blue/green deployments, RDS Proxy connection pooling, Aurora Global Database cross-region DR, I/O-Optimized storage, scale-to-zero for non-production environments, and data-plane audit alternatives to Database Activity Streams (unavailable on Serverless v2). The lens covers both Aurora PostgreSQL and Aurora MySQL on Serverless v2. Where engine-specific behavior differs, each question notes the difference. The lens does not produce the JSON format required for import into the AWS Well-Architected Tool; treat it as a reference guide for conducting reviews.</p>
+
+<h2>Pillars</h2>
+<table>
+<thead><tr><th>Pillar</th><th>Questions</th><th>Focus</th></tr></thead>
+<tbody>
+<tr><td><a href="#pillar-01">1. Operational Excellence</a></td><td>14</td><td>ACU alarms, CloudWatch coverage, Database Insights, IaC, engine version lifecycle, runbooks, compliance audit alternatives</td></tr>
+<tr><td><a href="#pillar-02">2. Security</a></td><td>12</td><td>KMS encryption, TLS enforcement, VPC isolation, IAM database auth, Secrets Manager rotation, CloudTrail, RDS Proxy TLS</td></tr>
+<tr><td><a href="#pillar-03">3. Reliability</a></td><td>13</td><td>Multi-AZ, ACU ceiling configuration, PITR testing, RTO/RPO targets, RDS Proxy for Lambda, failover testing, Global Database DR</td></tr>
+<tr><td><a href="#pillar-04">4. Performance Efficiency</a></td><td>13</td><td>ACU ceiling for peak performance, Database Insights, query tuning, connection pooling, I/O-Optimized storage, read/write separation</td></tr>
+<tr><td><a href="#pillar-05">5. Cost Optimization</a></td><td>13</td><td>Cost allocation tags, minimum ACU right-sizing, scale-to-zero, I/O-Optimized analysis, AWS Budgets, Aurora cloning</td></tr>
+<tr><td><a href="#pillar-06">6. Sustainability</a></td><td>10</td><td>Demand-aligned auto-scaling, scale-to-zero, query optimization, reader right-sizing, data retention, connection efficiency</td></tr>
+</tbody>
+</table>
+</section>
+
+<!-- COMPARISON -->
+<section class="section" id="comparison">
+<h2>Aurora Serverless v2 vs. Provisioned</h2>
+<table>
+<thead><tr><th>Feature/Behavior</th><th>Aurora Serverless v2</th><th>Aurora Provisioned</th><th>Implication</th></tr></thead>
+<tbody>
+<tr><td>Capacity metric</td><td><code>ServerlessDatabaseCapacity</code> (ACU) tracks current allocated capacity per instance</td><td>Instance class defines fixed CPU and memory. <code>CPUUtilization</code> and <code>FreeableMemory</code> are primary metrics</td><td>Serverless v2 requires ACU-ceiling alarms. Provisioned requires instance-utilization alarms</td></tr>
+<tr><td>Scaling mechanism</td><td>Automatic. Scales in 0.5 ACU increments within min/max bounds. Transparent to connections</td><td>Manual instance class change via modify-db-instance. Triggers a brief outage or requires blue/green</td><td>Serverless v2 scaling needs no operator intervention. Provisioned scaling requires change management</td></tr>
+<tr><td>Maximum connections</td><td>Constant. Derived from the configured maximum ACU, not the current ACU. Changes only when the maximum ACU setting is modified and the instance is rebooted</td><td>Fixed by instance class (determined by memory)</td><td>Serverless v2 sets <code>max_connections</code> at configuration time based on maximum ACU. Alarm thresholds use a fixed count derived from that setting</td></tr>
+<tr><td>Parameter groups</td><td>Cluster parameter group only. Static parameter changes require a manual reboot</td><td>Both cluster and DB instance parameter groups. Some instance parameters apply without a reboot</td><td>Serverless v2 has a simpler parameter model but all static parameter changes require an explicit reboot</td></tr>
+<tr><td>Scaling to zero ACU</td><td>Supported. Minimum ACU can be set to 0 for clusters that tolerate resume latency</td><td>Not applicable. Instances always run</td><td>Serverless v2 dev/test clusters can reduce idle compute cost to zero. Set minimum ACU above 0 on production clusters</td></tr>
+<tr><td>Database Insights</td><td>Supported. Essential because ACU-based scaling makes traditional CPU% analysis insufficient</td><td>Supported</td><td>Both support Database Insights. Serverless v2 benefits more because the CPU% denominator changes as ACU scales</td></tr>
+<tr><td>Database Activity Streams</td><td>Not supported</td><td>Supported in synchronous and asynchronous modes</td><td>Compliance workloads on Serverless v2 must use pgaudit, MySQL audit plugin, slow query logs, and CloudTrail as alternatives</td></tr>
+<tr><td>Reader auto-scaling</td><td>Aurora Auto Scaling reader policies unavailable. Pre-create readers at low minimum ACU</td><td>Aurora Auto Scaling policies add/remove provisioned readers dynamically based on CPU utilization</td><td>Serverless v2 readers scale ACU vertically; horizontal reader count is fixed at deployment time</td></tr>
+<tr><td>Reserved capacity</td><td>Not available</td><td>Reserved Instances and Savings Plans reduce per-hour cost</td><td>Provisioned benefits from long-term commitments. Serverless v2 is pay-as-you-go only</td></tr>
+<tr><td>Idle cost floor</td><td>Minimum ACU × hours (can be 0 ACU with scale-to-zero)</td><td>Full instance-hour charge even when idle</td><td>Serverless v2 has a lower idle floor. Provisioned pays the same whether busy or idle</td></tr>
+</tbody>
+</table>
+</section>
+
+<!-- PILLAR 01: OPERATIONAL EXCELLENCE -->
+<section class="pillar-section" id="pillar-01">
+<h2>Pillar 1: Operational Excellence</h2>
+<p>Core sub-domains cover observability (CloudWatch metrics and alarms, Database Insights, Enhanced Monitoring, and slow query logs) and automation (IaC, blue/green deployments, and RDS event subscriptions). Additional sub-domains cover engine lifecycle management (version currency and parameter group governance) and operational readiness (runbooks). Workload-specific questions cover Global Database cross-region monitoring, multi-tenant connection tracking, and compliance audit alternatives to Database Activity Streams.</p>
+
+<details class="question-card" open>
+<summary><span class="q-title">AASOPS01: ServerlessDatabaseCapacity Alarm Coverage</span><span class="badge badge-high">High</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Are <code>ServerlessDatabaseCapacity</code> alarms configured for every DB instance in the cluster (writer and each reader) to detect approach to the maximum ACU?</p>
+<p><code>ServerlessDatabaseCapacity</code> reports current ACU for a single DB instance, not the cluster. At maximum ACU, the instance cannot scale further. Additional load increases query latency, saturates the thread pool, and eventually causes connection refusal. Recalculate the threshold whenever you change the maximum ACU.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Set a <code>ServerlessDatabaseCapacity</code> alarm at 90% of the maximum ACU for the writer (for example, maximum ACU 64 → threshold 57.6). Use a 5-minute evaluation period with 3 consecutive datapoints to avoid transient spikes.</li>
+<li>Create a separate alarm for each reader. Readers scale independently. A reader at its ACU ceiling degrades read latency while the writer stays healthy.</li>
+<li>Automate threshold recalculation. When you change the maximum ACU, update the threshold to match. Use a CloudFormation parameter or CDK construct that derives the threshold from the maximum ACU parameter.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit existing <code>ServerlessDatabaseCapacity</code> alarms. Verify every instance (writer and readers) has one, and that each threshold equals 90% of the current maximum ACU.</li>
+<li>Add a dashboard panel that overlays <code>ServerlessDatabaseCapacity</code> against the maximum ACU line to show at a glance how close each instance is to ceiling during incident triage.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASOPS02: Core CloudWatch Alarm Coverage</span><span class="badge badge-high">High</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Are CloudWatch alarms configured for <code>DatabaseConnections</code>, <code>CPUUtilization</code>, <code>FreeableMemory</code>, <code>CommitLatency</code>, <code>DMLLatency</code>, and <code>Deadlocks</code> in the <code>AWS/RDS</code> namespace?</p>
+<p><code>ServerlessDatabaseCapacity</code> (AASOPS01) detects scaling-ceiling pressure. These metrics detect problems that persist even with ACU headroom. High <code>CommitLatency</code> with low ACU usage points to lock contention or storage I/O pressure, not a scaling problem.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Set a <code>DatabaseConnections</code> alarm at 80% of <code>max_connections</code> for the maximum ACU. For Aurora MySQL defaults by max ACU: 1=90, 4=135, 8=1,000, 16=2,000, 32=3,000, 64=4,000, 128=5,000. For Aurora PostgreSQL: 1=189, 4=823, 8=1,669, 16=3,360, 32+=5,000.</li>
+<li>Set <code>CPUUtilization</code> alarm at <code>Average &gt;= 90</code> over 5 minutes. In Serverless v2, this is a percentage of current ACU, not a fixed instance class.</li>
+<li>Set <code>Deadlocks</code> alarm at <code>Sum &gt;= 1</code> over 5 minutes. Deadlocks indicate application-level concurrency issues that require query or transaction redesign, not capacity scaling.</li>
+<li>Set <code>CommitLatency</code> and <code>DMLLatency</code> thresholds to match the application SLA. A spike with stable ACU indicates storage-layer pressure or lock contention.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit existing alarms against the full metric list. Add missing alarms for <code>FreeableMemory</code> (alarm below 256 MiB at minimum ACU) and <code>FreeLocalStorage</code> (alarm at 5 GiB remaining).</li>
+<li>Route High-severity alarms to an on-call system via SNS. Route Medium alarms to a team channel for async review.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASOPS03: RDS Event Subscriptions and EventBridge Integration</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Are RDS event subscriptions configured to capture cluster-level and instance-level events (failover, scaling, backup, maintenance), and are EventBridge rules routing these events to the operations team?</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Create a <code>db-cluster</code> event subscription covering <code>failover</code>, <code>maintenance</code>, <code>notification</code>, and <code>configuration change</code>. Route to an SNS topic monitored by the operations team.</li>
+<li>Create a <code>db-instance</code> subscription covering <code>availability</code>, <code>failover</code>, <code>recovery</code>, and <code>notification</code>. This captures reader promotion and reboot completion events.</li>
+<li>Create EventBridge rules matching RDS event patterns and routing to a ticketing system. Filter by <code>detail-type</code> values <code>RDS DB Cluster Event</code> and <code>RDS DB Instance Event</code>.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit existing RDS event subscriptions. Verify both cluster-level and instance-level events are covered.</li>
+<li>Test event delivery by adding a tag to the cluster and confirming the notification reaches the operations channel.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASOPS04: Database Insights Adoption</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is Database Insights enabled on every DB instance in the cluster, and is the mode set to Advanced for production workloads that require retention beyond 7 days?</p>
+<p>Database Insights succeeds Performance Insights. AWS announced an end-of-support date for the legacy Performance Insights console — check the AWS Personal Health Dashboard. Aurora Serverless v2 scales ACU automatically, so <code>CPUUtilization</code> is relative to a moving denominator. Database Insights reports load in Average Active Sessions (AAS), which stays consistent regardless of ACU level.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Enable Database Insights on every DB instance. Standard Mode provides 7-day retention at no additional cost. For production workloads requiring post-incident analysis beyond 7 days, enable Advanced Mode with a minimum 465-day retention period.</li>
+<li>Use the <code>db.load</code> metric to alarm on database load (AAS). AAS consistently above the vCPU count at the current ACU indicates query contention.</li>
+<li>Use the fleet-level monitoring dashboard to compare load across all cluster instances.</li>
+<li>Review Top SQL and lock analysis weekly. Correlate with <code>ServerlessDatabaseCapacity</code> trends.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit all instances for Database Insights status. If any still use the legacy Performance Insights console, migrate to Advanced Mode before the end-of-support date. Use <code>--database-insights-mode advanced --enable-performance-insights --performance-insights-retention-period 465</code>.</li>
+<li>Create a <code>DBLoadCPU</code> alarm with a threshold based on the vCPU count at the maximum ACU.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASOPS05: Enhanced Monitoring Configuration</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is Enhanced Monitoring set to 60 seconds for development clusters and 30 seconds or less for production clusters on every DB instance?</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Enable Enhanced Monitoring on every DB instance. Set the interval to 30 seconds for production and 60 seconds for dev/test. Reserve the 1-second interval for short-term troubleshooting.</li>
+<li>Monitor the <code>RDSOSMetrics</code> log group for OS-level metrics. Use CloudWatch Logs Insights queries to identify processes consuming disproportionate CPU or memory during high-ACU periods.</li>
+<li>Verify the IAM role has the <code>AmazonRDSEnhancedMonitoringRole</code> managed policy. A missing or misconfigured role causes silent failure.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit all instances for Enhanced Monitoring status and interval. Enable it on any disabled instance or production instance where the interval exceeds 30 seconds.</li>
+<li>Create a Logs Insights saved query reporting top CPU-consuming processes over the last 24 hours.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASOPS06: Slow Query Log Configuration</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Are slow query logs enabled with thresholds aligned to latency targets, and routed to CloudWatch Logs?</p>
+<h4>Best Practices</h4>
+<ul>
+<li><strong>Aurora MySQL:</strong> Set <code>slow_query_log = 1</code> and <code>long_query_time</code> aligned to the latency SLA (for example, 1 s for OLTP, 5 s for analytics). Set <code>log_output = FILE</code>. On Aurora MySQL 3.x, enable <code>log_slow_extra = 1</code>.</li>
+<li><strong>Aurora PostgreSQL:</strong> Set <code>log_min_duration_statement</code> to the latency threshold in milliseconds. Set <code>log_statement = none</code>.</li>
+<li>Route slow query logs to CloudWatch Logs. Create a Logs Insights query returning the top 10 slowest queries by average execution time daily.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit the cluster parameter group for slow log configuration. Verify <code>log_output</code> (MySQL) or <code>log_destination</code> (PostgreSQL) routes logs to CloudWatch Logs.</li>
+<li>Create a CloudWatch Logs metric filter counting slow queries per hour. Alert when the count exceeds baseline.</li>
+</ul>
+<p>See also: AASOPS04, AASPERF09</p>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASOPS07: Infrastructure-as-Code Usage</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is the Aurora Serverless v2 cluster (DB cluster, DB instances, cluster parameter group, DB subnet group, security groups, and optionally RDS Proxy) defined in infrastructure-as-code?</p>
+<p>Manual console changes create drift invisible to code review and hard to reproduce after a disaster recovery event.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Define <code>AWS::RDS::DBCluster</code> with <code>EngineMode: provisioned</code> and <code>ServerlessV2ScalingConfiguration</code> (MinCapacity, MaxCapacity) in CloudFormation or equivalent IaC. Include all associated resources.</li>
+<li>Store IaC in version control and require pull request review for all cluster changes.</li>
+<li>Run CloudFormation drift detection weekly via EventBridge to detect manual changes. Alert on findings.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Import existing clusters using <code>--change-set-type IMPORT</code> or generate a template with the AWS IaC Generator.</li>
+<li>Run CloudFormation drift detection on a weekly schedule and route findings to the operations team SNS topic.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASOPS08: Engine Version Currency</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is the cluster running a supported Aurora engine version, and is there a process to apply minor version updates within a defined SLA?</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Check the engine version monthly. Apply minor version updates within 30 days for non-production and within 60 days for production.</li>
+<li>Enable the RDS maintenance window and schedule it during the lowest-traffic period. Minor version updates trigger a brief outage (typically under 30 seconds for Serverless v2).</li>
+<li>Subscribe to the AWS Health Dashboard and RDS event notifications for engine version deprecation notices.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Create an EventBridge rule matching AWS Health events for Aurora engine deprecation. Route to the operations team.</li>
+<li>Document the minor version upgrade procedure in the runbook, including pre-upgrade snapshot and post-upgrade smoke test steps.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASOPS09: Blue/Green Deployment for Major Engine Upgrades</span><span class="badge badge-high">High</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Are major engine version upgrades (for example, Aurora MySQL 2.x to 3.x, or Aurora PostgreSQL 15.x to 16.x) performed using Amazon RDS Blue/Green Deployments?</p>
+<p>In-place major version upgrades can fail mid-process. Blue/green deployments create a fully synchronized staging environment running the target engine version. You validate the green environment before switching over. Switchover completes in under a minute, and rollback is immediate.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Use RDS Blue/Green Deployments for all major engine upgrades. Create the green environment, validate application compatibility, then switch over during a low-traffic window.</li>
+<li>Run the application test suite against the green environment before switching over.</li>
+<li>Take a manual snapshot of the blue (production) cluster immediately before switchover as a known-good restore point.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Document the blue/green deployment procedure in the runbook. Include steps for green environment creation, validation, switchover, post-switchover health checks, and rollback.</li>
+<li>Maintain a compatibility test suite covering deprecated SQL syntax, changed default parameters, and plugin compatibility for the target engine version.</li>
+</ul>
+<p>See also: AASREL06</p>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASOPS10: Parameter Group Governance</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Are custom cluster parameter groups in use (not the default), with a process to review, test, and apply changes through a controlled workflow?</p>
+<p>The default cluster parameter group cannot be modified. In Serverless v2, all parameter changes go through the cluster parameter group only — there is no instance parameter group. Static parameter changes require an explicit DB instance reboot to take effect.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Create a custom cluster parameter group at cluster creation. Name it after the cluster and environment for traceability.</li>
+<li>Test parameter changes in a non-production cluster before production. For static parameters, include the reboot step in testing.</li>
+<li>Track parameter group changes in IaC. Avoid modifying parameters via the console without also updating IaC.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit the cluster's parameter group. If it uses the default, create a custom group, copy current settings, and associate it with the cluster. Associating the new group requires a reboot to apply static parameters.</li>
+<li>Document all non-default parameter values and the rationale for each override in IaC comments or a change log.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASOPS11: Operational Runbooks</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Does the team have documented runbooks for the top five operational scenarios: ACU scaling-ceiling breach, unplanned failover, point-in-time recovery, blue/green deployment failure, and connection exhaustion?</p>
+<p>Documented runbooks reduce MTTR by providing step-by-step procedures any on-call engineer can follow independently. Serverless v2 operational scenarios differ from provisioned Aurora — an ACU ceiling breach requires raising the maximum ACU via API, not a reboot.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Maintain runbooks in a version-controlled wiki. Link each runbook to its CloudWatch alarm so engineers can navigate from alert to resolution procedure directly.</li>
+<li>Test runbooks quarterly by simulating failure conditions in a non-production cluster.</li>
+<li>Include escalation paths and AWS Support contacts for scenarios requiring AWS involvement.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Create runbooks for: (1) ACU ceiling breach response, (2) unplanned failover triage, (3) point-in-time recovery execution, (4) blue/green deployment rollback, (5) connection exhaustion from burst workload hitting the fixed limit.</li>
+<li>Attach runbook links to CloudWatch alarm descriptions so they appear in SNS notifications.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASOPS12: Global Database Cross-Region Monitoring</span><span class="badge badge-high">High</span><span class="tier-label">Workload-Specific [Global Database]</span></summary>
+<div class="card-body">
+<p>For Aurora Global Database deployments: Is cross-region replication lag monitored, and are alarms configured to detect when the secondary cluster falls behind the RPO threshold?</p>
+<p><code>AuroraGlobalDBReplicationLag</code> in the secondary region reports lag in milliseconds. Cross-region replication lag is typically under 1 second. If lag exceeds the RPO, a primary region failure causes data loss beyond the acceptable threshold.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Set an <code>AuroraGlobalDBReplicationLag</code> alarm in each secondary region at the RPO threshold (for example, 1000 ms for a 1-second RPO). Use a 1-minute evaluation period with 3 consecutive datapoints.</li>
+<li>Monitor <code>ServerlessDatabaseCapacity</code> on the secondary writer. A secondary at its ACU ceiling cannot apply replicated writes fast enough, causing lag to increase.</li>
+<li>Test managed planned failover annually by promoting a secondary region to primary.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Add <code>AuroraGlobalDBReplicationLag</code> to the dashboard alongside <code>ServerlessDatabaseCapacity</code> for both clusters.</li>
+<li>Document the unplanned failover procedure in the runbook, including steps to detach the secondary, promote it to standalone, update application endpoints, and verify data consistency.</li>
+</ul>
+<p>See also: AASREL10</p>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASOPS13: Multi-Tenant Connection and Schema Monitoring</span><span class="badge badge-medium">Medium</span><span class="tier-label">Workload-Specific [multi-tenant]</span></summary>
+<div class="card-body">
+<p>For multi-tenant workloads sharing a single Aurora Serverless v2 cluster: Are per-tenant connection usage and query activity tracked to detect noisy-neighbor conditions?</p>
+<p>One tenant running an expensive query drives ACU to the ceiling, increasing cost and degrading latency for all other tenants. Serverless v2 provides no built-in per-tenant resource limits. Monitoring is the primary detection mechanism.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Assign each tenant a dedicated database user. Use the Database Insights Top SQL breakdown by user to identify which tenant drives the most load.</li>
+<li>Monitor <code>DatabaseConnections</code> per database user using <code>information_schema.processlist</code> (MySQL) or <code>pg_stat_activity</code> (PostgreSQL). Publish per-tenant connection counts as custom CloudWatch metrics via a Lambda function on a 1-minute schedule.</li>
+<li>Set per-tenant connection limits using <code>CREATE USER ... WITH MAX_USER_CONNECTIONS</code> (MySQL) or <code>ALTER ROLE ... CONNECTION LIMIT</code> (PostgreSQL).</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Correlate tenant database user with <code>ServerlessDatabaseCapacity</code> trends and Database Insights query times to build a per-tenant cost attribution model.</li>
+<li>Migrate high-consumption tenants to a dedicated cluster to eliminate cross-tenant impact.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASOPS14: Compliance Audit Coverage for Data-Plane Activity</span><span class="badge badge-high">High</span><span class="tier-label">Workload-Specific [compliance/audit]</span></summary>
+<div class="card-body">
+<p>For compliance workloads requiring SQL statement and connection logging: Has the team identified an alternative to Database Activity Streams, which are unavailable on Serverless v2?</p>
+<p>Database Activity Streams (DAS) are unavailable on Serverless v2. Compliance workloads must rely on pgaudit (PostgreSQL), the MySQL audit plugin (<code>server_audit_logging</code>), slow query logs, Database Insights query statistics, and CloudTrail for control-plane API calls. None provide the same encryption-separated, tamper-resistant audit trail that DAS offers on provisioned Aurora.</p>
+<h4>Best Practices</h4>
+<ul>
+<li><strong>Aurora PostgreSQL:</strong> Install and configure <code>pgaudit</code>. Set <code>pgaudit.log</code> to capture the required statement classes (<code>read</code>, <code>write</code>, <code>ddl</code>, <code>role</code>, or <code>all</code>) per the compliance requirement. Route audit output to CloudWatch Logs.</li>
+<li><strong>Aurora MySQL:</strong> Enable <code>server_audit_logging = 1</code>. Set <code>server_audit_events</code> to <code>CONNECT,QUERY,TABLE</code>. Route audit logs to CloudWatch Logs via the Aurora MySQL log export feature.</li>
+<li>Route audit logs from CloudWatch Logs to an S3 bucket with object lock for tamper resistance. Set the S3 lifecycle policy to match the retention requirement (for example, 7 years for PCI DSS).</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Map each compliance requirement to an available Serverless v2 mechanism. Identify gaps where DAS was the only acceptable solution.</li>
+<li>If the compliance framework requires DAS-level encryption-separated tamper resistance, run the workload on provisioned Aurora instead of Serverless v2.</li>
+</ul>
+</div>
+</details>
+
+<h3>Anti-Patterns</h3>
+<ul class="antipattern-list">
+<li><strong>Alarming only on <code>CPUUtilization</code> and ignoring <code>ServerlessDatabaseCapacity</code>.</strong> In Serverless v2, <code>CPUUtilization</code> is a percentage of the current ACU. <code>ServerlessDatabaseCapacity</code> detects scaling-ceiling proximity (AASOPS01).</li>
+<li><strong>Using the default cluster parameter group for production workloads.</strong> The default parameter group cannot be modified. Any customization requires creating a custom parameter group and rebooting (AASOPS10).</li>
+<li><strong>Setting minimum and maximum ACU to the same value.</strong> This disables auto-scaling entirely (AASOPS01).</li>
+<li><strong>Running a major engine version upgrade in-place on a production cluster.</strong> Blue/green deployments provide pre-switchover validation and instant rollback (AASOPS09).</li>
+<li><strong>Deploying the cluster through the console and managing it manually.</strong> Drift between console state and partial IaC causes deployment failures (AASOPS07).</li>
+<li><strong>Ignoring the Performance Insights to Database Insights migration.</strong> After the end-of-support date, production workloads relying on longer retention lose historical query data (AASOPS04).</li>
+</ul>
+</section>
+
+<!-- PILLAR 02: SECURITY -->
+<section class="pillar-section" id="pillar-02">
+<h2>Pillar 2: Security</h2>
+<p>Core sub-domains cover data protection (encryption at rest with KMS and encryption in transit with TLS enforcement) and network security (VPC deployment, public accessibility, and security groups). Additional sub-domains cover identity and access management (IAM database authentication, master user credential management, and RDS API least privilege) and audit and compliance (CloudTrail and security group drift detection). Workload-specific questions cover RDS Proxy TLS and IAM authentication, Data API authorization, and cross-account snapshot sharing.</p>
+
+<details class="question-card" open>
+<summary><span class="q-title">AASSEC01: Encryption at Rest with KMS</span><span class="badge badge-high">High</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is encryption at rest enabled on the cluster using a customer-managed KMS key?</p>
+<p>Encryption must be enabled at cluster creation. It cannot be changed on an existing cluster. The AWS-managed key (<code>aws/rds</code>) rotates automatically each year but supports neither on-demand rotation nor access revocation. A customer-managed KMS key supports on-demand rotation and can be disabled to revoke access.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Enable encryption at rest using a customer-managed KMS key when creating the cluster. Specify the key ARN in the <code>KmsKeyId</code> parameter or the <code>AWS::RDS::DBCluster</code> CloudFormation resource.</li>
+<li>Enable automatic key rotation on the customer-managed KMS key. KMS rotates the key material annually. The old material remains available for decryption of data encrypted before rotation.</li>
+<li>Restrict the KMS key policy to the RDS service principal (<code>rds.amazonaws.com</code>), cluster management roles, and IAM roles in accounts that need to restore shared snapshots.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>If the cluster uses the AWS-managed key, switch by creating a new cluster with a customer-managed key and migrating data via snapshot/restore or logical replication.</li>
+<li>If the cluster is unencrypted, create a new encrypted cluster and migrate data. Unencrypted clusters cannot be encrypted in place.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASSEC02: Encryption in Transit and TLS Enforcement</span><span class="badge badge-high">High</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is TLS enforced on every client connection to the cluster, and is the minimum TLS version set to 1.2 or higher?</p>
+<h4>Best Practices</h4>
+<ul>
+<li><strong>Aurora PostgreSQL:</strong> Set <code>rds.force_ssl = 1</code> in the cluster parameter group to reject all non-SSL connections. Verify by attempting a connection with <code>sslmode=disable</code> and confirming it is refused.</li>
+<li><strong>Aurora MySQL:</strong> Set <code>require_secure_transport = ON</code> in the cluster parameter group. This is a dynamic parameter. No reboot is required.</li>
+<li>Configure clients to use <code>sslmode=verify-full</code> (PostgreSQL) or <code>--ssl-mode=VERIFY_IDENTITY</code> (MySQL) to validate both the certificate and hostname. <code>sslmode=require</code> encrypts but does not prevent man-in-the-middle attacks.</li>
+<li>Monitor the RDS CA certificate expiration date. AWS announces CA rotations at least 6 months in advance via the RDS console and AWS Health Dashboard.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit the cluster parameter group for <code>rds.force_ssl</code> (PostgreSQL) or <code>require_secure_transport</code> (MySQL). Enable TLS enforcement if unset.</li>
+<li>Audit client connection strings for SSL mode. Replace <code>sslmode=prefer</code> or <code>sslmode=require</code> with <code>sslmode=verify-full</code> and distribute the RDS CA certificate bundle to all application hosts.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASSEC03: VPC Deployment and Public Accessibility</span><span class="badge badge-high">High</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is the cluster deployed inside a VPC with the <code>PubliclyAccessible</code> flag set to <code>false</code> on every DB instance?</p>
+<p>All Aurora clusters run inside a VPC. The risk is the <code>PubliclyAccessible</code> flag on each DB instance. When set to <code>true</code>, the instance receives a public IP address. If the subnet has an internet gateway route and the security group allows inbound from <code>0.0.0.0/0</code>, the database is reachable from the internet.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Set <code>PubliclyAccessible = false</code> on every DB instance. Verify with the <code>describe-db-instances</code> API or the RDS console.</li>
+<li>Place the cluster in private subnets (no internet gateway route). Use a DB subnet group that references only private subnets.</li>
+<li>For developer access from outside the VPC, use SSM Session Manager port forwarding or an EC2 bastion host instead of enabling public accessibility.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit all DB instances for <code>PubliclyAccessible</code>. Set to <code>false</code> on any instance where it is <code>true</code>. This change takes effect immediately. No reboot required.</li>
+<li>Enable the <code>rds-instance-public-access-check</code> AWS Config rule to detect instances with <code>PubliclyAccessible = true</code>. Route findings to the security team.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASSEC04: Security Group Least Privilege</span><span class="badge badge-high">High</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Do the security groups attached to the cluster allow inbound access only from authorized application security groups or specific CIDR ranges, and are all <code>0.0.0.0/0</code> inbound rules removed?</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Configure inbound rules to allow access only from the security group IDs of application servers, Lambda functions, or RDS Proxy instances. Avoid CIDR-based rules when security group references are possible.</li>
+<li>Remove all inbound rules with source <code>0.0.0.0/0</code> or <code>::/0</code> on the database port.</li>
+<li>Restrict outbound rules to the minimum required. Aurora clusters need outbound to AWS endpoints (CloudWatch, KMS, Secrets Manager) and optionally to external endpoints for Lambda or custom DNS.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit all security groups attached to the cluster. Identify inbound rules with source <code>0.0.0.0/0</code> or <code>/0</code> and replace with specific security group IDs or CIDR ranges.</li>
+<li>Enable the <code>restricted-common-ports</code> AWS Config rule to detect unrestricted inbound access on database ports. Route findings to the security team.</li>
+</ul>
+<p>See also: AASSEC09</p>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASSEC05: IAM Database Authentication</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is IAM database authentication enabled on the cluster, and do application workloads use IAM auth tokens instead of static database passwords?</p>
+<p>IAM database authentication generates short-lived tokens (15-minute lifetime) using the caller's IAM credentials. IAM auth eliminates the need to store, distribute, or rotate database passwords. In Serverless v2, token validation throughput scales with ACU.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Enable IAM database authentication by setting <code>EnableIAMDatabaseAuthentication = true</code>. This change takes effect immediately. No reboot required.</li>
+<li>Create database users that authenticate via IAM. For Aurora MySQL, use <code>CREATE USER 'app_user' IDENTIFIED WITH AWSAuthenticationPlugin AS 'RDS'</code>. For Aurora PostgreSQL, use <code>CREATE USER app_user; GRANT rds_iam TO app_user</code>.</li>
+<li>Grant the <code>rds-db:connect</code> IAM action scoped to the specific DB resource ID and database user. Avoid wildcards in the resource ARN.</li>
+<li>Call <code>generate-db-auth-token</code> before each connection or pool refresh. Cache the token for its 15-minute lifetime to reduce IAM endpoint calls.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit the cluster for IAM authentication status. Enable if disabled. Identify database users that still authenticate with static passwords and migrate to IAM auth.</li>
+<li>For workloads that cannot use IAM auth (legacy applications, third-party tools), use Secrets Manager managed rotation as a fallback (see AASSEC06).</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASSEC06: Master User Credential Management</span><span class="badge badge-high">High</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is the master user password managed by AWS Secrets Manager with automatic rotation enabled, and is the master user restricted to administrative operations only?</p>
+<p>The master user has full database privileges. Do not use the master user for routine application traffic. A password that never rotates remains valid indefinitely. Aurora supports Secrets Manager managed rotation with zero downtime.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Enable Secrets Manager managed rotation at cluster creation using <code>--manage-master-user-password</code> or <code>ManageMasterUserPassword: true</code> in CloudFormation. RDS creates the secret and manages the rotation Lambda automatically.</li>
+<li>Set the rotation interval to 7 days for production clusters (the default).</li>
+<li>Create separate database users with scoped privileges for application workloads. Use the master user only for user provisioning, schema changes, and emergency access.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>If the master user password is in a config file, environment variable, or Parameter Store, migrate to Secrets Manager managed rotation. Run <code>modify-db-cluster --manage-master-user-password</code> to enable managed rotation on an existing cluster.</li>
+<li>Audit database activity for master user connections. Migrate any application using the master user to a scoped application user with IAM auth (AASSEC05) or a Secrets Manager rotated credential.</li>
+</ul>
+<p>See also: AASSEC05</p>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASSEC07: IAM Least Privilege for RDS API Access</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Do IAM policies for operators and CI/CD pipelines grant only the minimum required RDS API actions, and do they use resource-level conditions to scope access to specific clusters?</p>
+<p>An IAM policy with <code>rds:*</code> on <code>Resource: *</code> lets anyone with that policy create, modify, or delete any Aurora cluster in the account. A compromised CI/CD pipeline with broad RDS permissions will delete clusters, modify configurations, and share snapshots with unauthorized accounts.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Scope IAM policies to the minimum required RDS actions. Application deployments typically need only <code>rds:DescribeDBClusters</code> and <code>rds:DescribeDBInstances</code>. Administrative roles need <code>rds:ModifyDBCluster</code> and <code>rds:CreateDBClusterSnapshot</code> scoped to specific cluster ARNs.</li>
+<li>Use IAM condition keys to restrict actions by cluster tag, engine type, or cluster identifier.</li>
+<li>Deny <code>rds:ModifyDBClusterSnapshotAttribute</code> and <code>rds:CopyDBClusterSnapshot</code> in all policies except those held by the DR team.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Use IAM Access Analyzer to identify IAM policies with broad RDS permissions. Replace <code>rds:*</code> with scoped action lists.</li>
+<li>Review CI/CD pipeline IAM roles for unnecessary RDS permissions. Remove <code>rds:DeleteDBCluster</code> from any pipeline that only reads cluster status.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASSEC08: CloudTrail Control-Plane Audit</span><span class="badge badge-high">High</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is AWS CloudTrail enabled to capture all RDS control-plane API calls (cluster creation, deletion, modification, snapshot operations, parameter group changes)?</p>
+<p>CloudTrail management events log every API call to the RDS control plane. A missing trail leaves no record of configuration changes, parameter group modifications, cross-account snapshot sharing, or cluster deletions. This covers control-plane operations only. For data-plane auditing on Serverless v2, see AASOPS14.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Verify a CloudTrail trail is active in the account and region. Confirm it captures management events for the <code>rds</code> service.</li>
+<li>Route CloudTrail logs to a centralized S3 bucket with object lock enabled and write access restricted to the CloudTrail service principal only.</li>
+<li>Create CloudWatch Logs metric filters to alert on sensitive control-plane operations including <code>DeleteDBCluster</code>, <code>ModifyDBCluster</code>, <code>ModifyDBClusterSnapshotAttribute</code>, and <code>RestoreDBClusterToPointInTime</code>.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit the CloudTrail configuration for the account. Verify management events are captured and the trail is not paused.</li>
+<li>Add CloudWatch alarms for <code>DeleteDBCluster</code> and <code>ModifyDBClusterSnapshotAttribute</code> events. Route to the security team SNS topic.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASSEC09: Security Group Periodic Audit</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Are security group rules for the Aurora cluster reviewed on a defined cadence to remove overly permissive inbound rules, and is AWS Config used to detect rule drift?</p>
+<p>Security group rules correct at deployment can drift as the network topology evolves. Common drift examples include rules added during troubleshooting, broadened CIDRs for migrations, and stale entries from decommissioned peerings.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Review inbound rules quarterly. Remove CIDR ranges broader than required. Replace CIDR-based rules with security group ID references where possible.</li>
+<li>Enable the <code>rds-sg-no-unrestricted-access</code> AWS Config rule (or <code>restricted-common-ports</code>) to detect unrestricted inbound access on database ports.</li>
+<li>Track rule changes using CloudTrail events for <code>AuthorizeSecurityGroupIngress</code> and <code>RevokeSecurityGroupIngress</code>. Alert on any change to security groups attached to the cluster.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit all security groups attached to the cluster. Document the business justification for each inbound rule. Remove any rule that lacks a current justification.</li>
+<li>Enable AWS Config continuous compliance monitoring for the cluster's security groups.</li>
+</ul>
+<p>See also: AASSEC04</p>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASSEC10: RDS Proxy TLS and IAM Authentication</span><span class="badge badge-medium">Medium</span><span class="tier-label">Workload-Specific [RDS Proxy]</span></summary>
+<div class="card-body">
+<p>For workloads using RDS Proxy: Is TLS enforced between RDS Proxy and the Aurora cluster, and does the proxy use IAM authentication or Secrets Manager credentials rather than static passwords?</p>
+<p>If TLS is not enforced between proxy and cluster, database traffic travels unencrypted within the VPC. Credentials stored outside Secrets Manager or left unrotated provide indefinite access, extending exposure if compromised.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Enable TLS enforcement on the RDS Proxy by setting <code>RequireTLS = true</code> in the proxy configuration. This encrypts all connections from the proxy to the Aurora cluster endpoint.</li>
+<li>Configure the proxy target group to reference Secrets Manager ARNs. Use the same managed rotation as the master user (AASSEC06) or create a dedicated proxy user with a separate rotated secret.</li>
+<li>Enable IAM authentication on the proxy endpoint so callers authenticate with IAM tokens. This covers the full path from application through proxy to database.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit the RDS Proxy for TLS enforcement. Enable <code>RequireTLS</code> if disabled.</li>
+<li>Verify all Secrets Manager secrets referenced by the proxy have automatic rotation enabled.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASSEC11: Data API Authentication and Authorization</span><span class="badge badge-medium">Medium</span><span class="tier-label">Workload-Specific [Data API]</span></summary>
+<div class="card-body">
+<p>For workloads using the RDS Data API: Are IAM policies scoped to the minimum required Data API actions and the specific cluster ARN?</p>
+<p>The Data API provides HTTP-based SQL access. Authentication is handled entirely through IAM. An overly broad IAM policy with <code>rds-data:*</code> on <code>Resource: *</code> lets the caller execute arbitrary SQL against any Data API-enabled cluster in the account.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Scope IAM policies to the specific Data API actions required: <code>rds-data:ExecuteStatement</code>, <code>rds-data:BatchExecuteStatement</code>, and <code>rds-data:BeginTransaction</code>. Avoid granting <code>rds-data:*</code>.</li>
+<li>Restrict the <code>Resource</code> element to the specific cluster ARN. Do not use wildcard resource ARNs.</li>
+<li>Grant the Data API caller <code>secretsmanager:GetSecretValue</code> scoped to the specific secret ARN holding the database credentials.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit IAM policies that grant <code>rds-data:*</code> actions. Replace with scoped action lists and cluster-specific resource ARNs.</li>
+<li>Use IAM Access Analyzer to identify principals with unintended Data API access.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASSEC12: Cross-Account Snapshot Sharing Security</span><span class="badge badge-high">High</span><span class="tier-label">Workload-Specific [DR/multi-account]</span></summary>
+<div class="card-body">
+<p>If Aurora snapshots are shared across AWS accounts: Is the customer-managed KMS key configured for cross-account decrypt access? Is snapshot sharing restricted to specific account IDs?</p>
+<p>Aurora cluster snapshots inherit the encryption key from the source cluster. If the cluster uses the AWS-managed key (<code>aws/rds</code>), cross-account snapshot sharing is unavailable. Sharing with an unintended account risks data exfiltration.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Share snapshots only with specific AWS account IDs. Never set the snapshot attribute to <code>all</code> (public sharing). Use <code>modify-db-cluster-snapshot-attribute</code> with the <code>--values-to-add</code> parameter specifying exact account IDs.</li>
+<li>Update the KMS key policy to grant <code>kms:Decrypt</code> and <code>kms:CreateGrant</code> to the recipient account's IAM principal, scoped to the specific snapshot use case.</li>
+<li>In the recipient account, copy the shared snapshot to a locally owned KMS key before restoring. This removes the dependency on the source account's KMS key.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit shared snapshots via <code>describe-db-cluster-snapshot-attributes</code>. Verify no snapshot is shared with <code>all</code> (public). Remove sharing for account IDs that no longer need access.</li>
+<li>Add a CloudTrail metric filter for <code>ModifyDBClusterSnapshotAttribute</code> events. Alert the security team whenever snapshot sharing is modified.</li>
+</ul>
+<p>See also: AASSEC01</p>
+</div>
+</details>
+
+<h3>Anti-Patterns</h3>
+<ul class="antipattern-list">
+<li><strong>Omitting encryption at rest when creating a cluster.</strong> Encryption cannot be enabled on an existing cluster. Retrofitting requires a new encrypted cluster and full data migration (AASSEC01).</li>
+<li><strong>Leaving <code>PubliclyAccessible = true</code> on a production DB instance.</strong> Combined with a permissive security group, this exposes the database endpoint to the internet (AASSEC03).</li>
+<li><strong>Using the master user for routine application traffic.</strong> The master user has full database privileges. Routine use bypasses role-based access control (AASSEC06).</li>
+<li><strong>Storing database passwords in configuration files or environment variables.</strong> Static passwords do not expire and risk being committed to version control. Use IAM auth or Secrets Manager instead (AASSEC05, AASSEC06).</li>
+<li><strong>Granting <code>rds:*</code> on <code>Resource: *</code> to CI/CD pipeline IAM roles.</strong> A compromised pipeline can delete clusters, share snapshots cross-account, or modify security-critical parameters (AASSEC07).</li>
+<li><strong>Sharing an encrypted snapshot cross-account using the AWS-managed KMS key.</strong> The AWS-managed key cannot be shared cross-account. Copy the snapshot with a customer-managed key and share the copy instead (AASSEC12).</li>
+</ul>
+</section>
+
+<!-- PILLAR 03: RELIABILITY -->
+<section class="pillar-section" id="pillar-03">
+<h2>Pillar 3: Reliability</h2>
+<p>Core sub-domains cover fault tolerance, capacity resilience, data durability, and connection resilience. These include Multi-AZ configuration, failover behavior, deletion protection, ACU ceiling settings, cold-start tradeoffs, automated backups, point-in-time recovery, RTO/RPO targets, RDS Proxy pooling for Lambda, and application retry logic. Workload-specific questions cover Global Database cross-region DR, Aurora MySQL backtracking, reader pre-provisioning, and application retry logic for failover events.</p>
+
+<details class="question-card" open>
+<summary><span class="q-title">AASREL01: Multi-AZ Configuration</span><span class="badge badge-high">High</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Does the cluster have at least one reader instance in a different Availability Zone from the writer?</p>
+<p>Aurora stores six copies across three AZs at the storage layer, so data is durable even with a single compute instance. A single-instance cluster has no failover target. If the writer AZ fails, Aurora provisions a replacement from scratch in several minutes. With a reader in a second AZ, Aurora promotes the reader to writer in under 35 seconds.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Deploy at least one reader instance and place it in a different AZ from the writer. Use the <code>AvailabilityZone</code> parameter on the <code>AWS::RDS::DBInstance</code> resource to control placement.</li>
+<li>For mission-critical workloads, deploy readers in two additional AZs (three AZs total) so that a single AZ failure leaves both a new writer and at least one reader available.</li>
+<li>Set failover priority tiers via the <code>PromotionTier</code> parameter. Tier 0 readers are promoted first. Assign the highest max-ACU reader to tier 0 so the promoted writer handles write traffic immediately.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit the cluster for reader count and AZ distribution using <code>describe-db-instances</code>. Add a reader in a different AZ if the cluster has only one instance.</li>
+<li>Verify failover priority tiers. Ensure the tier 0 reader has a max ACU setting sufficient for write traffic.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASREL02: ACU Capacity Ceiling Configuration</span><span class="badge badge-high">High</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is the maximum ACU set based on measured peak workload plus a headroom margin, and is it reviewed after workload changes?</p>
+<p>At maximum ACU, the instance cannot scale further. Additional load raises query latency and eventually causes connection refusal. Setting maximum ACU too low saves nothing during idle periods (Serverless v2 bills only for consumed ACU) but degrades performance under peak load.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Set the maximum ACU to at least 120% of the highest observed <code>ServerlessDatabaseCapacity</code> value during peak traffic. Review the CloudWatch metric over a 30-day window to capture weekly peaks.</li>
+<li>Review the maximum ACU setting after any workload change: new application features, traffic growth, or additional tenants in a multi-tenant cluster.</li>
+<li>Configure the AASOPS01 alarm at 90% of maximum ACU to provide early warning before the ceiling is reached.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Query the <code>ServerlessDatabaseCapacity</code> CloudWatch metric for the maximum value over the past 30 days. If the peak exceeds 80% of the current maximum ACU, raise the ceiling.</li>
+<li>Add a quarterly calendar reminder to review the maximum ACU setting against current peak usage trends.</li>
+</ul>
+<p>See also: AASOPS01</p>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASREL03: Minimum ACU and Cold-Start Latency</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is the minimum ACU set to a value that avoids unacceptable cold-query latency for the workload's latency SLA?</p>
+<p>Minimum ACU determines the compute and memory available when the cluster is idle. At 0 ACU (scale-to-zero), the cluster must resume before serving the first query. Resume takes 15 seconds. Instances paused for more than 24 hours take 30 seconds to resume. At 0.5 ACU, the buffer cache holds under 1 GiB. The first queries after an idle period hit storage rather than cache.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>For production OLTP, set minimum ACU high enough that <code>BufferCacheHitRatio</code> stays above 99% during the lowest-traffic period.</li>
+<li>For development and test clusters that tolerate multi-second resume latency, set minimum ACU to 0 (scale-to-zero) to reduce idle compute cost to zero.</li>
+<li>Document the minimum ACU decision and the latency SLA it supports. Include the <code>BufferCacheHitRatio</code> baseline so future reviewers understand the rationale.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Monitor <code>BufferCacheHitRatio</code> during off-peak hours for one week. If it drops below 99%, increase the minimum ACU by 0.5 ACU increments until the ratio stabilizes above 99%.</li>
+<li>For clusters using 0 ACU (scale-to-zero), measure the resume latency by sending a test query after an idle period. If latency exceeds the application SLA, raise the minimum ACU.</li>
+</ul>
+<p>See also: AASCOST02</p>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASREL04: Automated Backup and Retention</span><span class="badge badge-high">High</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is automated backup enabled with a retention period aligned to the RPO, and is the backup window configured during the lowest-traffic period?</p>
+<p>Aurora takes continuous automated backups to Amazon S3. The default retention period is 1 day. If data corruption is discovered 48 hours later, a 1-day retention period means every backup already contains the corruption.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Set the backup retention period to at least 7 days for production workloads. The maximum is 35 days. Align to the RPO target defined in AASREL06.</li>
+<li>Configure the backup window during the lowest-traffic period to minimize performance impact.</li>
+<li>Verify backups succeed by checking <code>LatestRestorableTime</code> in <code>describe-db-clusters</code>. A value more than 5 minutes old indicates a backup failure.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit the backup retention period. If set to the default 1 day, increase it to match the RPO target.</li>
+<li>Create a CloudWatch alarm or Lambda function that checks <code>LatestRestorableTime</code> every hour and alerts if it falls behind by more than 5 minutes.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASREL05: Point-in-Time Recovery Testing</span><span class="badge badge-high">High</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is point-in-time recovery (PITR) tested on a defined cadence, and does the team verify data integrity after each test restore?</p>
+<p>PITR restores the cluster to a new cluster at any second within the retention window. The restore creates a new cluster with a new endpoint. An untested PITR procedure is unvalidated for data integrity and operational readiness.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Test PITR quarterly by restoring to a new cluster from the previous day. Verify row counts, checksum critical tables, and confirm application connectivity to the restored cluster.</li>
+<li>Measure the time from restore initiation to cluster-available status. Verify this meets the RTO target defined in AASREL06.</li>
+<li>After the test restore, delete the test cluster to avoid ongoing costs. Automate the restore-validate-delete cycle using a Step Functions workflow triggered by EventBridge on a quarterly schedule.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Schedule the first PITR test within the next 30 days. Document the restore time, data validation results, and any issues encountered.</li>
+<li>Automate the PITR test with a Step Functions workflow that restores, validates, and deletes the test cluster. Store test results in an S3 bucket for audit purposes.</li>
+</ul>
+<p>See also: AASREL06</p>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASREL06: RTO/RPO Targets</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Are Recovery Time Objective (RTO) and Recovery Point Objective (RPO) targets defined for the cluster, and does the current backup, replication, and failover configuration meet those targets?</p>
+<p>Undefined RTO and RPO targets make it impossible to evaluate whether the current configuration meets them.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Define RTO and RPO targets based on business requirements. Document them in the runbook.</li>
+<li>Map each target to a specific mechanism. For RPO under 1 second, use Aurora Global Database (AASREL10). For RPO of minutes, continuous automated backups with PITR are sufficient. For RTO under 1 minute, ensure a reader instance exists in a different AZ for fast failover.</li>
+<li>Test recovery time by restoring from a backup (AASREL05) and measuring end-to-end time from initiation to application-accessible.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Document RTO and RPO targets in the runbook. Include the current backup retention period, failover architecture, and Global Database status.</li>
+<li>If the current configuration does not meet the defined targets, identify the gap and implement the appropriate mechanism (add a reader for RTO, extend retention for RPO, add Global Database for cross-region RPO).</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASREL07: Connection Management with RDS Proxy</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is RDS Proxy deployed for workloads that experience connection churn or Lambda-based burst access?</p>
+<p>Serverless v2 holds <code>max_connections</code> constant at a value derived from the maximum ACU. For Lambda-based workloads, each concurrent invocation opens a new connection, and a burst can exhaust the fixed connection limit. RDS Proxy maintains a warm pool of database connections, multiplexing Lambda invocations over them.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Deploy RDS Proxy for Lambda-based workloads and any application that opens and closes connections frequently. Configure the proxy with the cluster writer and reader endpoints as targets.</li>
+<li>Set the proxy <code>MaxConnectionsPercent</code> to 80% as a starting point. This reserves 20% of <code>max_connections</code> for administrative and monitoring connections.</li>
+<li>Monitor the proxy's <code>DatabaseConnectionsCurrentlySessionPinned</code> CloudWatch metric. Pinned sessions bypass connection multiplexing. Identify and remove session pinning causes (session variables, temporary tables, prepared statements in MySQL).</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>If the cluster experiences connection errors during Lambda spikes or high-concurrency bursts, deploy RDS Proxy. Measure connection error rates before and after to quantify the improvement.</li>
+<li>Audit application code for session pinning patterns. Refactor to avoid session-level variables and temporary tables where possible.</li>
+</ul>
+<p>See also: AASSEC10</p>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASREL08: Failover Testing</span><span class="badge badge-high">High</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is unplanned failover tested on a defined cadence by triggering a manual failover and measuring promotion time, application reconnection, and data consistency?</p>
+<p>Aurora failover promotes a reader to writer in under 35 seconds when a reader exists in another AZ. Remaining recovery time depends on how quickly the application detects and reconnects to the new writer. The cluster endpoint DNS TTL is 5 seconds, but connection pools may cache the old IP longer.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Test failover quarterly by calling <code>failover-db-cluster</code> on the production cluster during a low-traffic window. Measure time from API call to first successful write on the new writer.</li>
+<li>Verify the application reconnects within the RTO target. If it caches DNS, configure the connection pool to honor the 5-second cluster endpoint TTL.</li>
+<li>After failover, verify data consistency by comparing row counts and checksums on critical tables before and after the event.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Schedule the first failover test within the next 30 days. Document the failover time, application reconnection time, and any errors observed.</li>
+<li>If the application does not reconnect within the RTO target, investigate DNS caching, connection pool configuration, and retry logic. Deploy RDS Proxy (AASREL07), which reduces failover-related connection disruption.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASREL09: Deletion Protection and Snapshot-on-Delete</span><span class="badge badge-high">High</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is deletion protection enabled on the cluster, and is the <code>SkipFinalSnapshot</code> parameter set to <code>false</code> so a final snapshot is created if the cluster is ever deleted?</p>
+<p>A single <code>delete-db-cluster</code> API call with <code>SkipFinalSnapshot = true</code> permanently destroys the cluster and all its data. Deletion protection requires a separate <code>modify-db-cluster</code> call before deletion can proceed.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Enable deletion protection on every production cluster. Set <code>DeletionProtection = true</code> in the cluster configuration.</li>
+<li>Set <code>SkipFinalSnapshot = false</code> and provide a <code>FinalDBSnapshotIdentifier</code> in any deletion workflow.</li>
+<li>Use an SCP (Service Control Policy) in AWS Organizations to deny <code>rds:DeleteDBCluster</code> for all principals except a designated break-glass role.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit all clusters for deletion protection status. Enable it on any cluster where it is disabled.</li>
+<li>Verify IaC templates set <code>SkipFinalSnapshot = false</code> and provide a snapshot identifier. CloudFormation skips the final snapshot on stack deletion unless explicitly configured.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASREL10: Global Database for Cross-Region Disaster Recovery</span><span class="badge badge-high">High</span><span class="tier-label">Workload-Specific [Global Database]</span></summary>
+<div class="card-body">
+<p>If your workload requires cross-region disaster recovery: Have you deployed an Aurora Global Database with at least one secondary region? Have you validated both the managed failover and detach-and-promote procedures?</p>
+<p>Aurora Global Database replicates data to up to five secondary regions with replication lag under one second. The managed planned failover path and the unplanned failover path (detach and promote) have different operational characteristics.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Deploy at least one secondary region with Aurora Global Database. Configure the secondary cluster with the same minimum ACU as the primary so promotion avoids a cold-start delay.</li>
+<li>Use managed planned failover for scheduled region switches. This path ensures zero data loss by synchronizing the primary and secondary before switching roles.</li>
+<li>For unplanned disaster recovery, practice the detach-and-promote procedure. Document the target RTO and verify the secondary region can serve production traffic within it.</li>
+<li>Monitor <code>AuroraGlobalDBReplicationLag</code>. Alarm at the RPO threshold so you are alerted before lag becomes unacceptable.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>If no secondary region exists, create one and configure the secondary cluster ACU range to match the primary. Run a managed planned failover exercise to validate the procedure.</li>
+<li>Create a runbook for unplanned failover that covers DNS updates, application connection string changes, and post-promotion validation queries.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASREL11: Aurora Backtracking for Rapid Recovery from Human Error</span><span class="badge badge-medium">Medium</span><span class="tier-label">Workload-Specific [Aurora MySQL]</span></summary>
+<div class="card-body">
+<p>If you are running Aurora MySQL: Have you enabled Backtracking for rapid in-place rewind of the cluster after accidental data changes?</p>
+<p>Aurora Backtracking rewinds the cluster to a specific point in time instead of restoring from a snapshot. Backtracking completes in seconds regardless of database size. Backtracking is available only for Aurora MySQL and must be enabled at cluster creation time.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Enable Backtracking when creating the Aurora MySQL cluster. Set <code>BacktrackWindow</code> to at least 24 hours (86400 seconds).</li>
+<li>Monitor <code>BacktrackChangeRecordsCreationRate</code> and <code>BacktrackChangeRecordsStored</code> in CloudWatch. If the stored records approach the window limit, increase the window or investigate unusually high write rates.</li>
+<li>Combine Backtracking with automated backups and PITR. Backtracking covers fast, in-place recovery from recent errors, while PITR covers longer-duration or more complex recovery scenarios (AASREL05).</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>For existing MySQL clusters without Backtracking, migrate to a new cluster with Backtracking enabled via snapshot restore or Aurora cloning.</li>
+<li>Document the Backtracking procedure in the runbook, including how to identify the correct timestamp from application logs.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASREL12: Reader Pre-Provisioning for Read Availability</span><span class="badge badge-medium">Medium</span><span class="tier-label">Workload-Specific [read-heavy]</span></summary>
+<div class="card-body">
+<p>If your workload routes read traffic to reader instances: Have you pre-created sufficient reader instances to handle peak read load?</p>
+<p>Aurora Auto Scaling for reader count is unavailable on Serverless v2. Pre-create reader instances at a low minimum ACU instead. Pre-created readers cost little when idle (they scale to minimum ACU) and scale up when read load arrives.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Pre-create at least two reader instances for production read-heavy workloads. Place them in different Availability Zones for redundancy. Set their minimum ACU to a low value (for example, 0.5 ACU) so they cost little when idle.</li>
+<li>Set reader minimum ACU to avoid cold-start latency during scale-out (AASREL03).</li>
+<li>Use the reader endpoint for read traffic rather than connecting to individual instance endpoints. The reader endpoint load-balances connections across available readers.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>If only one reader exists, add a second reader in a different AZ. Monitor the <code>AuroraReplicaLag</code> metric to ensure readers keep up with replication.</li>
+<li>Review the current reader ACU minimum. Increase it if Database Insights (AASOPS04) shows that readers spend the first minutes after launch at high CPU due to connection storms.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASREL13: Application Retry Logic for Failover and Scaling Events</span><span class="badge badge-medium">Medium</span><span class="tier-label">Workload-Specific [application resilience]</span></summary>
+<div class="card-body">
+<p>Does your application implement retry logic with exponential backoff that handles transient connection errors during Aurora failover and ACU scaling events?</p>
+<p>Serverless v2 generates transient connection resets during failover (10–20 seconds) and latency spikes during rapid ACU scaling. Applications that lack retry logic return failures during these expected events.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Implement retry logic for all database calls using exponential backoff with jitter. Start at 100 ms and cap at 5 seconds. Limit retries to 3–5 attempts to avoid masking persistent failures.</li>
+<li>Detect Aurora-specific error codes that indicate failover in progress. For PostgreSQL, watch for <code>57P01</code> (admin shutdown) and <code>08006</code> (connection failure). For MySQL, watch for error 1105 with the message "The last transaction was aborted due to an unknown error".</li>
+<li>Use the cluster endpoint for write traffic and the reader endpoint for read traffic. These DNS endpoints resolve to the current writer or reader within seconds of a failover.</li>
+<li>Set the JVM/runtime DNS TTL to 30 seconds or less. Default JVM settings cache DNS indefinitely.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit application code for database call sites without retry logic. Add a shared retry wrapper for the Aurora-specific error codes listed above.</li>
+<li>Run a chaos test using <code>failover-db-cluster</code> CLI to trigger a failover and measure the application recovery time. Iterate on retry parameters until the recovery meets the RTO target (AASREL06).</li>
+</ul>
+</div>
+</details>
+
+<h3>Anti-Patterns</h3>
+<ul class="antipattern-list">
+<li><strong>Single-instance cluster with no reader.</strong> A single Availability Zone failure takes the database offline until Aurora provisions a replacement in several minutes. Always maintain at least one reader in a different AZ (AASREL01).</li>
+<li><strong>Minimum ACU equals maximum ACU.</strong> This turns Serverless v2 into a fixed-capacity deployment and prevents both traffic spike handling and idle scale-down (AASREL02, AASREL03).</li>
+<li><strong>Default one-day backup retention, never reviewed.</strong> If an accidental data modification is discovered after 24 hours, PITR can no longer reach the pre-modification state (AASREL04).</li>
+<li><strong>Never testing point-in-time recovery.</strong> A failed PITR attempt during an actual incident delays recovery. Test PITR at least quarterly (AASREL05).</li>
+<li><strong>Lambda functions connecting directly to Aurora, bypassing RDS Proxy.</strong> Lambda's burst concurrency model opens hundreds of connections in seconds, potentially exhausting the fixed <code>max_connections</code> limit (AASREL07).</li>
+<li><strong>JVM applications using default infinite DNS caching.</strong> After an Aurora failover, the cluster endpoint resolves to the new writer, but JVM applications continue sending traffic to the old IP address until the process restarts. Set <code>networkaddress.cache.ttl</code> to 30 seconds or less (AASREL13).</li>
+</ul>
+</section>
+
+<!-- PILLAR 04: PERFORMANCE EFFICIENCY -->
+<section class="pillar-section" id="pillar-04">
+<h2>Pillar 4: Performance Efficiency</h2>
+<p>Core sub-domains cover ACU ceiling selection for peak performance, query performance analysis with Database Insights, index and query plan optimization, and connection pooling strategy. Additional sub-domains cover parameter group tuning, I/O-Optimized storage selection, read/write traffic routing, performance baselining, slow query identification, and local storage acceleration with Aurora Optimized Reads. Workload-specific questions cover RDS Proxy connection multiplexing, the Data API for lightweight access, and Global Database read locality.</p>
+
+<details class="question-card" open>
+<summary><span class="q-title">AASPERF01: ACU Capacity Ceiling for Peak Performance</span><span class="badge badge-high">High</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is the maximum ACU configured high enough that the cluster never reaches the ceiling during peak workload periods?</p>
+<p>Aurora Serverless v2 scales automatically, but only up to the configured maximum ACU. When the cluster reaches its ceiling, queries queue, latency rises, and <code>ServerlessDatabaseCapacity</code> flatlines at the maximum value. The maximum ACU is a performance guardrail, not a cost control.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Set the maximum ACU based on observed peak <code>ServerlessDatabaseCapacity</code> plus at least 20% headroom. Monitor the metric over a full business cycle before finalizing the ceiling.</li>
+<li>Create a CloudWatch alarm that fires when <code>ServerlessDatabaseCapacity</code> exceeds 80% of the configured maximum ACU for more than 5 minutes.</li>
+<li>Review maximum ACU after every major application release or traffic pattern change.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Query CloudWatch for the peak <code>ServerlessDatabaseCapacity</code> over the past 30 days. If the peak exceeds 80% of the current maximum ACU, increase the maximum to provide at least 20% headroom above the observed peak.</li>
+<li>Add the 80% ceiling alarm to the operational dashboard and the on-call notification channel (AASOPS01).</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASPERF02: Database Insights for Query Performance Analysis</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is Database Insights enabled, and is the team using it to identify the top SQL statements by wait time, CPU consumption, and call frequency?</p>
+<p>Database Insights provides a visual breakdown of database load by wait event, SQL statement, host, and user. Optimizing a query that accounts for 40% of total wait time reduces more load than optimizing ten queries that each account for 1%.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Enable Database Insights in Standard mode (free, 7-day retention) at a minimum on every cluster. Use Advanced mode (465+ day retention, paid) for production workloads that require historical trend analysis or compliance-driven retention.</li>
+<li>Review the top SQL tab weekly. Sort by total wait time to identify the statements with the highest aggregate impact. Focus optimization effort on the top 5 statements.</li>
+<li>Correlate <code>DBLoad</code> spikes with <code>ServerlessDatabaseCapacity</code> scaling events. If DBLoad increases sharply but ACU does not scale fast enough, the wait events reveal whether the bottleneck is CPU, I/O, lock contention, or network.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Enable Database Insights on clusters where it is not active. Run <code>aws rds modify-db-instance --database-insights-mode standard</code>.</li>
+<li>Create a recurring calendar task to review the top SQL tab. Document the top 5 statements and their wait profiles as the baseline for the next review cycle (AASPERF08).</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASPERF03: Query Plan Analysis and Index Optimization</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Are the most resource-intensive queries analyzed with <code>EXPLAIN</code> (or <code>EXPLAIN ANALYZE</code>), and are missing indexes identified and created based on actual query patterns?</p>
+<p>A missing index forces a sequential scan (PostgreSQL) or full table scan (MySQL) that reads every row. For large tables, this dominates query time and drives up both ACU consumption and I/O cost.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Run <code>EXPLAIN ANALYZE</code> on every query identified in the Database Insights top SQL list (AASPERF02). Look for sequential scans on large tables, nested loop joins with high row estimates, and sort operations that spill to disk.</li>
+<li>Create composite indexes that match the <code>WHERE</code>, <code>JOIN</code>, and <code>ORDER BY</code> clauses of the most expensive queries. Place high-selectivity columns first in the index definition.</li>
+<li>Periodically audit for unused indexes. In PostgreSQL, query <code>pg_stat_user_indexes</code> for indexes with zero <code>idx_scan</code>. In MySQL, query <code>performance_schema.table_io_waits_summary_by_index_usage</code> for indexes with zero read operations. Drop confirmed unused indexes to reduce write amplification.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Take the top 5 queries from Database Insights and run <code>EXPLAIN ANALYZE</code> on each. Document the current plan and identify missing indexes. Create the indexes and re-run <code>EXPLAIN ANALYZE</code> to confirm the plan improvement.</li>
+<li>Schedule a quarterly unused-index audit. Remove indexes that have had zero scans since the last audit.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASPERF04: Connection Pooling Strategy</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is a connection pooling mechanism in place to prevent excessive connection overhead and to protect the database from connection storms?</p>
+<p>Each database connection consumes memory on the Aurora instance. Serverless v2 holds <code>max_connections</code> constant at a value derived from the maximum ACU. Lambda functions open one connection per concurrent invocation, exhausting the fixed limit during bursts.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Configure application-side connection pools with a maximum size below <code>max_connections</code> for the configured maximum ACU. Because <code>max_connections</code> is constant within the ACU range, the pool maximum does not change for scale-down events.</li>
+<li>Set connection idle timeout in the pool to reclaim unused connections. A 5-minute idle timeout is a common starting point.</li>
+<li>Monitor <code>DatabaseConnections</code>. Alarm at 80% of <code>max_connections</code> for the configured maximum ACU.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit connection pool settings. Look up <code>max_connections</code> for your configured maximum ACU and verify the total pool size across all instances stays below it.</li>
+<li>If the application uses a framework with default unlimited connections, configure explicit pool limits before the next deployment.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASPERF05: Parameter Group Tuning for Performance</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Are database engine parameters reviewed and tuned for the workload's performance profile, rather than left entirely at defaults?</p>
+<p>For PostgreSQL, <code>work_mem</code> controls sort and hash memory before spilling to disk, and <code>random_page_cost</code> influences the planner's preference for index scans over sequential scans. For MySQL, <code>tmp_table_size</code>, <code>max_heap_table_size</code>, and <code>join_buffer_size</code> can reduce disk-based temporary tables.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Review parameter group settings against the workload profile. For OLTP workloads with small transactions, keep <code>work_mem</code> (PostgreSQL) or <code>sort_buffer_size</code> (MySQL) conservative to avoid memory pressure from high concurrency.</li>
+<li>Set <code>random_page_cost</code> to 1.1 (PostgreSQL) for Aurora. Aurora uses SSD-backed distributed storage where random reads cost nearly the same as sequential reads. The default value of 4.0 biases the planner toward sequential scans when index scans would be faster.</li>
+<li>Use a custom parameter group rather than the default group. Apply changes that require a reboot during a planned maintenance window.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Compare the current parameter group against the Aurora documentation's recommended values for the engine version. Adjust any parameter that deviates from recommendations without a documented justification.</li>
+<li>After changing any parameter, re-run the performance baseline test (AASPERF08) to confirm the change improved the target metric.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASPERF06: I/O-Optimized Storage Configuration</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Has the team evaluated Aurora I/O-Optimized storage for workloads where I/O costs exceed 25% of the total Aurora bill?</p>
+<p>Aurora offers two storage configurations: Standard (pay-per-I/O) and I/O-Optimized (I/O costs included in the storage price, with a higher per-GiB-month rate). For I/O-heavy workloads, switching to I/O-Optimized reduces total cost by 40% on average while also removing I/O cost variability. The performance behavior is identical.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Calculate the I/O cost percentage from the last 3 months of Aurora billing. If I/O costs exceed 25% of the total Aurora spend, evaluate I/O-Optimized storage.</li>
+<li>Switch to I/O-Optimized via <code>modify-db-cluster --storage-type aurora-iopt1</code>. The change takes effect immediately with no downtime. You can switch back to Standard once per 30-day period.</li>
+<li>After switching, monitor the monthly bill for 2–3 months to confirm the expected savings materialized.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Pull the <code>VolumeReadIOPs</code> and <code>VolumeWriteIOPs</code> CloudWatch metrics for the past 90 days. Multiply the total I/O operations by the per-I/O price and compare against the I/O-Optimized storage premium.</li>
+<li>If the workload is seasonal, evaluate I/O costs during peak months, not just averages.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASPERF07: Read/Write Endpoint Separation</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is read traffic routed to the reader endpoint (or custom endpoints) so that reader instances share the query load instead of concentrating all traffic on the writer?</p>
+<p>Aurora provides the cluster (writer) endpoint, the reader endpoint, and custom endpoints. Sending all queries to the writer leaves readers idle and concentrates load on a single node.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Configure the application to use the writer endpoint for INSERT, UPDATE, DELETE, and DDL statements, and the reader endpoint for SELECT statements that can tolerate replication lag (typically under 20 ms for Aurora).</li>
+<li>For workloads that require read-after-write consistency on specific queries, route those queries to the writer endpoint. Route all other reads to the reader endpoint.</li>
+<li>Use custom endpoints to create endpoint groups for different workload types. For example, route analytics queries to a subset of readers with higher ACU settings while keeping OLTP reads on a separate set of readers.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit application connection strings to identify which endpoints are in use. If the writer endpoint is used for all traffic, refactor to use the reader endpoint for eligible SELECT queries.</li>
+<li>Measure writer <code>CPUUtilization</code> before and after the split. It will drop proportionally to the read traffic redirected to readers.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASPERF08: Performance Baselines and Benchmarking</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Has the team established documented performance baselines for query latency, throughput, and ACU consumption under representative load?</p>
+<p>A performance baseline measures the impact of any change: parameter updates, index additions, ACU range adjustments, or engine upgrades. A team that skips the baseline has no reference point to quantify the effect of a change or detect regressions.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Capture CloudWatch metrics for <code>ServerlessDatabaseCapacity</code>, <code>CPUUtilization</code>, <code>DatabaseConnections</code>, <code>SelectLatency</code>, <code>InsertLatency</code>, <code>UpdateLatency</code>, <code>DeleteLatency</code>, and <code>CommitLatency</code> during a representative load test. Store the results in version control as the baseline document.</li>
+<li>Re-capture baselines after every engine version upgrade, parameter group change, or ACU range modification. Compare p50, p90, and p99 latencies against the previous baseline to detect regressions.</li>
+<li>Use Database Insights (AASPERF02) to capture the top SQL wait-time breakdown as part of the baseline.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Run a load test using the production query mix against a clone of the production cluster. Document p50, p90, and p99 latencies for the top 10 queries. Store the baseline alongside the test harness configuration.</li>
+<li>Create a CloudWatch dashboard that overlays current metrics against the stored baseline values. Review the dashboard after every configuration change.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASPERF09: Slow Query Log Configuration and Analysis</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Are slow query logs enabled with thresholds calibrated to the workload's latency targets, and are the logs analyzed regularly?</p>
+<p>Slow query logs capture queries exceeding a configured duration threshold, providing per-execution detail that complements the aggregate view from Database Insights. If slow query logs are disabled, the team relies on Database Insights alone, which provides aggregate statistics but not full query text with bind parameter values.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>For PostgreSQL, set <code>log_min_duration_statement</code> to a value aligned with the workload's p99 latency target (for example, 1000 ms for OLTP, 10000 ms for analytics).</li>
+<li>For MySQL, set <code>slow_query_log = 1</code> and <code>long_query_time</code> to the target threshold in seconds. Enable <code>log_output = FILE</code> to route slow query logs to CloudWatch Logs.</li>
+<li>Route slow query logs to CloudWatch Logs and create metric filters to count slow queries per hour. Set a CloudWatch alarm that fires when the count exceeds a threshold.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Enable slow query logging on clusters where it is not yet active. Start with a conservative threshold (for example, 5 seconds) and lower it gradually as the team addresses the slowest queries first (AASOPS06).</li>
+<li>Review slow query log output weekly. Correlate slow queries with the Database Insights top SQL list (AASPERF02) to prioritize optimization work (AASPERF03).</li>
+</ul>
+<p>See also: AASOPS06</p>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASPERF10: Aurora Optimized Reads for Local Storage Acceleration</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is Aurora Optimized Reads evaluated for workloads with large temporary table operations, sorting, or hash joins that spill to disk?</p>
+<p>Aurora Optimized Reads uses local NVMe storage on the instance to accelerate operations that spill to the shared storage layer: temporary tables, sort operations, hash joins, and materialized CTEs. For workloads with frequent spill-to-disk activity, Optimized Reads reduces query latency for those operations by 8x. All Serverless v2 instances use the <code>db.serverless</code> class, so no instance class selection applies.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Identify queries that create large temporary tables or spill sorts to disk. In PostgreSQL, look for <code>Sort Method: external merge</code> in <code>EXPLAIN ANALYZE</code> output. In MySQL, look for <code>Using temporary; Using filesort</code> in the <code>EXPLAIN</code> output.</li>
+<li>Set the minimum ACU high enough to keep local NVMe storage available during the workload periods that generate the most spill-to-disk activity. If the cluster scales below the NVMe threshold, temporary operations fall back to shared storage.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Query the <code>pg_stat_statements</code> view (PostgreSQL) or <code>performance_schema</code> (MySQL) to identify queries with high temporary disk usage. Evaluate Optimized Reads if these queries account for more than 10% of total query time.</li>
+<li>Measure the target queries' latency before and after enabling Optimized Reads. Document the improvement as part of the performance baseline (AASPERF08).</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASPERF11: RDS Proxy Connection Multiplexing</span><span class="badge badge-medium">Medium</span><span class="tier-label">Workload-Specific [serverless compute / Lambda]</span></summary>
+<div class="card-body">
+<p>If the workload uses AWS Lambda or other burst-concurrency compute: Is RDS Proxy deployed to multiplex connections and reduce connection establishment overhead?</p>
+<p>Lambda functions launch up to 1,000 concurrent executions per second by default, each opening its own database connection, adding 30–100 ms to the first query and risking exhaustion of the fixed <code>max_connections</code> limit. RDS Proxy maintains a warm pool, multiplexing Lambda invocations and eliminating per-invocation connection cost.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Deploy RDS Proxy between Lambda and Aurora. Configure the proxy's <code>MaxConnectionsPercent</code> to limit the proxy's connection pool to a percentage of <code>max_connections</code> that leaves headroom for non-Lambda clients.</li>
+<li>Set <code>ConnectionBorrowTimeout</code> on the proxy to a value that matches the Lambda function's timeout minus the expected query duration.</li>
+<li>Monitor <code>ClientConnections</code> and <code>DatabaseConnections</code> on the RDS Proxy. A large gap between the two confirms multiplexing is working.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>If Lambda functions connect directly to Aurora, deploy RDS Proxy and update the Lambda environment variable to use the proxy endpoint. Measure p50 and p99 query latency before and after.</li>
+<li>Load-test the Lambda function at peak concurrency to verify that the proxy's connection pool does not saturate.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASPERF12: Data API for HTTP-Based Database Access</span><span class="badge badge-medium">Medium</span><span class="tier-label">Workload-Specific [lightweight / serverless applications]</span></summary>
+<div class="card-body">
+<p>If the workload uses lightweight or infrequent database calls: Has the Data API been evaluated as an alternative to persistent TCP connections?</p>
+<p>The Data API provides an HTTP endpoint for executing SQL against Aurora, requiring neither persistent TCP connections nor connection pool management. The trade-off is higher per-call latency (HTTP overhead adds 5–20 ms) and a maximum result set size of 1 MiB per response.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Use the Data API for workloads that make fewer than 100 queries per second and do not require sub-10 ms query latency.</li>
+<li>Enable the Data API at the cluster level. Use IAM authentication for the API calls to avoid managing database credentials in application code (AASSEC05, AASSEC11).</li>
+<li>For workloads that mix high-frequency and low-frequency database access, use the Data API for the low-frequency paths (for example, admin operations, Step Functions workflows) and persistent connections for the high-frequency paths.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Identify Lambda functions or Step Functions that establish TCP connections for fewer than 10 queries per invocation. Evaluate migrating those functions to the Data API.</li>
+<li>Measure end-to-end latency for the migrated calls. If the HTTP overhead is acceptable, remove the connection pool configuration and VPC networking dependency from those functions.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASPERF13: Global Database Read Locality</span><span class="badge badge-medium">Medium</span><span class="tier-label">Workload-Specific [Global Database / multi-region reads]</span></summary>
+<div class="card-body">
+<p>If the workload uses Aurora Global Database: Are read queries routed to the nearest secondary region to minimize network latency?</p>
+<p>Applications in secondary regions can read from the local secondary cluster instead of crossing regions to the primary. For read-heavy workloads with users in multiple geographies, routing reads to the nearest region reduces round-trip latency from hundreds of milliseconds to single-digit milliseconds.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Configure application instances in each region to use the local secondary cluster's reader endpoint for read queries. Use the primary cluster's writer endpoint for write queries.</li>
+<li>Monitor <code>AuroraGlobalDBReplicationLag</code> in each secondary region. If the lag exceeds the workload's staleness tolerance, route latency-sensitive reads back to the primary until the lag recovers.</li>
+<li>Size the secondary cluster's ACU range to handle the expected read traffic from that region. An undersized secondary forces reads to queue, negating the latency benefit of local reads (AASPERF01).</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Measure read query latency from each application region to the primary cluster vs. the local secondary. Calculate the latency reduction achievable by routing reads locally.</li>
+<li>Implement application-level routing logic that directs reads to the local secondary endpoint and writes to the primary endpoint. Test the routing under failover conditions (AASREL10).</li>
+</ul>
+</div>
+</details>
+
+<h3>Anti-Patterns</h3>
+<ul class="antipattern-list">
+<li><strong>Maximum ACU set too low as a cost control measure.</strong> The maximum ACU is a performance ceiling, not a budget tool. When the cluster hits the ceiling, queries queue and latency spikes. Use AWS Budgets for cost management (AASPERF01).</li>
+<li><strong>All traffic routed through the writer endpoint.</strong> This leaves every reader's compute capacity unused. Use the reader endpoint for eligible SELECT queries (AASPERF07).</li>
+<li><strong>Tuning parameters with no performance baseline established.</strong> A parameter change that improves one query plan may cause regressions in others. Always capture baselines before and after (AASPERF08).</li>
+<li><strong>Relying on default <code>random_page_cost = 4.0</code> for Aurora PostgreSQL.</strong> Aurora uses SSD-backed shared storage where random reads cost nearly the same as sequential reads. Set <code>random_page_cost = 1.1</code> (AASPERF05).</li>
+<li><strong>Lambda functions opening direct TCP connections, bypassing a pooling layer.</strong> Each Lambda invocation establishes a new connection, adding 30–100 ms of overhead and risking <code>max_connections</code> exhaustion during bursts (AASPERF11, AASREL07).</li>
+<li><strong>Never reviewing slow query logs after enabling them.</strong> Enabling slow query logging and never reviewing the output produces log storage costs with no performance benefit (AASPERF09, AASPERF02).</li>
+</ul>
+</section>
+
+<!-- PILLAR 05: COST OPTIMIZATION -->
+<section class="pillar-section" id="pillar-05">
+<h2>Pillar 5: Cost Optimization</h2>
+<p>Core sub-domains cover cost allocation tagging, minimum ACU right-sizing for idle cost, maximum ACU right-sizing, and scale-to-zero for non-production environments. Additional sub-domains cover I/O-Optimized vs. Standard storage cost analysis, AWS Budgets and anomaly detection, backup retention cost management, Aurora cloning for dev/test, reader instance cost governance, and Serverless v2 vs. provisioned cost comparison. Workload-specific questions cover Global Database cross-region cost, RDS Proxy cost-benefit analysis, and Data API cost model awareness.</p>
+
+<details class="question-card" open>
+<summary><span class="q-title">AASCOST01: Cost Allocation Tags</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Do all Aurora Serverless v2 clusters have cost allocation tags applied, and are those tags activated in AWS Cost Explorer?</p>
+<p>Aurora costs appear as a single RDS line item in the billing report. If cost allocation tags are missing, attributing costs to teams, applications, or environments requires manual reconciliation against cluster identifiers.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Apply cost allocation tags (for example, <code>Environment</code>, <code>Team</code>, <code>Application</code>, <code>CostCenter</code>) to every Aurora cluster at creation time. Include tags in the IaC template.</li>
+<li>Activate the tags in the AWS Billing and Cost Management console. Tags are not visible in Cost Explorer until activated. Activation takes up to 24 hours to propagate.</li>
+<li>Use AWS Config rules to detect clusters missing required tags. Enforce tagging via SCP or IAM condition keys that deny <code>rds:CreateDBCluster</code> unless required tags are present.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit existing clusters for missing or inconsistent tags using <code>aws rds describe-db-clusters</code>. Tag untagged clusters and activate the tags in the AWS Billing and Cost Management console.</li>
+<li>Create a Cost Explorer report filtered by the <code>Application</code> tag. Verify that all Aurora costs are attributed to a known application.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASCOST02: Minimum ACU Right-Sizing for Idle Cost</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is the minimum ACU set to the lowest value that meets the workload's cold-start latency requirement?</p>
+<p>The minimum ACU is the idle cost floor. Each ACU above the required minimum adds cost during idle periods. A cluster with minimum ACU of 8 costs 16x more during idle than a cluster with minimum ACU of 0.5. Note that <code>max_connections</code> is derived from the configured maximum ACU, not the minimum. Raising the minimum ACU does not increase the connection limit.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Set the minimum ACU to 0.5 for workloads that can tolerate a brief warm-up period after idle. This is the lowest non-zero value and provides the lowest idle cost.</li>
+<li>Look up <code>max_connections</code> for the configured maximum ACU. If the application's peak connection count approaches that limit, raise the maximum ACU (not the minimum) and reboot to apply the new <code>max_connections</code> value (AASPERF04).</li>
+<li>Monitor <code>ServerlessDatabaseCapacity</code> over a 30-day period. If the p5 (5th percentile) consumption equals the minimum ACU for extended periods, test lowering the minimum by 50% and monitoring cold-start latency for impact.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Query CloudWatch for the p5 <code>ServerlessDatabaseCapacity</code> over the past 30 days. If the p5 equals the minimum for extended periods, test lowering the minimum and monitoring cold-start latency.</li>
+<li>Document the rationale for the minimum ACU in the IaC template or operational runbook so future reviewers understand why the value was chosen.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASCOST03: Maximum ACU Right-Sizing</span><span class="badge badge-low">Low</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is the maximum ACU reviewed periodically to confirm it reflects actual peak requirements rather than an arbitrary large number?</p>
+<p>The maximum ACU is not a cost commitment. You only pay for ACU consumed, not the maximum. An unreviewed maximum leaves capacity planning gaps undetected. Make the maximum ACU a deliberate choice based on observed peaks plus headroom.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Set the maximum ACU based on observed peak <code>ServerlessDatabaseCapacity</code> plus 20–50% headroom for traffic spikes. Review after every major application release or traffic pattern change (AASPERF01).</li>
+<li>Create an AWS Budgets alert that triggers when Aurora costs exceed the expected monthly amount.</li>
+<li>Document the maximum ACU rationale (for example, "peak observed was 24 ACU during Black Friday 2025, maximum set to 32 ACU to provide 33% headroom") in the IaC template.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Query CloudWatch for the peak <code>ServerlessDatabaseCapacity</code> over the past 90 days. If the peak is less than 50% of the configured maximum, review whether the maximum is intentionally set high for future growth.</li>
+<li>Set a CloudWatch alarm at 70% of the maximum ACU (AASPERF01). This serves as both a performance early warning and a cost early warning.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASCOST04: Scale-to-Zero for Non-Production Environments</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Are non-production clusters (development, staging, QA) configured with scale-to-zero (0 ACU minimum) so they incur no compute cost during idle periods?</p>
+<p>For development and test clusters active only during business hours (10 hours per day, 5 days per week), scale-to-zero reduces compute costs by 70% compared to a minimum ACU of 0.5. Resume takes 15 seconds. If paused for more than 24 hours, resume takes 30 seconds.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Set the minimum ACU to 0 and configure the idle timeout to match the team's work schedule for all non-production clusters.</li>
+<li>Communicate the resume behavior to development teams. Set client connection timeouts above 15 seconds. For clusters idle more than 24 hours, set timeouts to 30 seconds or more. Adjust CI/CD timeouts accordingly.</li>
+<li>Do not use scale-to-zero for production clusters unless the workload genuinely has extended idle periods and the cold-start latency is acceptable.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Inventory all non-production Serverless v2 clusters. For each with minimum ACU above 0, calculate the monthly savings from switching to scale-to-zero.</li>
+<li>Modify non-production clusters to use 0 ACU minimum. Monitor for CI/CD pipeline failures caused by the cold-start delay and adjust timeouts accordingly.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASCOST05: I/O-Optimized vs. Standard Storage Cost Analysis</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Has the team compared I/O-Optimized and Standard storage costs for the workload, and is the cost-optimal configuration in use?</p>
+<p>Aurora Standard storage charges per GiB-month plus per million I/O requests. Aurora I/O-Optimized charges a higher per GiB-month rate but includes all I/O costs. For I/O-heavy workloads, I/O-Optimized reduces the total Aurora bill by 40% on average.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Pull <code>VolumeReadIOPs</code> and <code>VolumeWriteIOPs</code> from CloudWatch for the past 90 days. Multiply total I/O by the per-I/O price and compare against the I/O-Optimized storage premium. Switch to whichever configuration has the lower total cost (AASPERF06).</li>
+<li>Re-evaluate after major workload changes. A workload that was low-I/O at launch may become I/O-heavy as data volume grows.</li>
+<li>Switch between Standard and I/O-Optimized via <code>modify-db-cluster --storage-type</code>. The change takes effect immediately with no downtime. You can switch back to Standard once per 30-day period.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Calculate the I/O cost percentage from the last 3 billing cycles. If I/O costs exceed 25% of total Aurora spend, switch to I/O-Optimized. If I/O costs are below 10%, stay on Standard.</li>
+<li>Set a calendar reminder to re-evaluate the storage configuration quarterly.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASCOST06: AWS Budgets and Cost Anomaly Detection</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Are AWS Budgets alerts and Cost Anomaly Detection configured for Aurora costs?</p>
+<p>Serverless v2 costs vary with traffic patterns. A traffic spike or a runaway query that keeps the cluster at maximum ACU for 24 hours doubles the monthly bill. If cost alerting is not configured, overruns are not detected until the monthly bill.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Create an AWS Budgets alert for RDS/Aurora costs with thresholds at 80% and 100% of the expected monthly budget.</li>
+<li>Enable AWS Cost Anomaly Detection for the RDS service. This detects unexpected spend patterns (for example, a dev cluster left at high ACU over a weekend) that a fixed budget threshold does not catch.</li>
+<li>Add a forecasted spend alert in AWS Budgets. This alerts the team when projected end-of-month costs exceed the budget, providing lead time to investigate before the overrun is finalized.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Review existing budget alerts for Aurora. If none exist, create them using the cost allocation tags applied in AASCOST01 to scope the budget to specific clusters or teams.</li>
+<li>Enable Cost Anomaly Detection if not already active. Review the first month of alerts to calibrate the sensitivity and reduce false positives.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASCOST07: Backup Retention Cost Awareness</span><span class="badge badge-low">Low</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is the automated backup retention period set to match the workload's recovery requirements, rather than an excessive value that accumulates unnecessary storage costs?</p>
+<p>AWS stores Aurora automated backups in Amazon S3 and charges per GiB-month. The default retention is 1 day. Increasing to 35 days stores 35 days of incremental backups, adding measurable storage cost for write-heavy workloads.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Set the backup retention period to the minimum number of days required by the workload's RPO and compliance requirements. A period of 7–14 days provides PITR coverage sufficient for most production workloads.</li>
+<li>Monitor backup storage costs in AWS Cost Explorer. Filter by the <code>BackupUsage</code> usage type to see Aurora backup charges separately.</li>
+<li>For non-production environments, set retention to 1 day (the minimum). Dev/test clusters do not need multi-day PITR capability.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit each cluster's backup retention period against its documented RPO requirement (AASREL04). Reduce retention on clusters where the configured period exceeds the requirement.</li>
+<li>Delete manual snapshots that are older than the workload's retention requirement. Manual snapshots persist until explicitly deleted and accumulate storage charges.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASCOST08: Aurora Cloning for Cost-Efficient Dev/Test</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Are development and test environments created using Aurora cloning rather than snapshot-restore?</p>
+<p>Aurora cloning creates a full database clone in minutes using copy-on-write, regardless of database size. The clone shares source storage until data is modified. Snapshot-restore copies all data to new storage immediately, incurring full storage charges from the start.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Use <code>aws rds restore-db-cluster-to-point-in-time --restore-type copy-on-write</code> to create clones for dev/test. This is faster and cheaper than restoring from a snapshot.</li>
+<li>Set the clone's ACU range to the minimum needed for testing (for example, 0.5 min / 4 max). Dev/test clones do not need the same ACU range as production (AASCOST02).</li>
+<li>Delete clones promptly after testing completes. Automate clone cleanup using scheduled Lambda functions or CI/CD pipeline teardown steps.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Identify dev/test environments created via snapshot-restore. Migrate the workflow to use Aurora cloning instead. Measure the storage cost difference over a billing cycle.</li>
+<li>Add automated clone deletion to the CI/CD pipeline. Set a maximum clone lifetime (for example, 7 days) with a Lambda function that deletes expired clones.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASCOST09: Reader Instance Cost Governance</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Are reader instance count and ACU ranges governed to prevent unnecessary reader cost during low-traffic periods?</p>
+<p>Each Serverless v2 reader scales independently and incurs its own ACU-hour charges. Aurora Auto Scaling policies that add or remove readers are unavailable on Serverless v2. Every reader is a fixed cost commitment at its minimum ACU.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Pre-create only the number of readers required to meet read-availability and failover objectives (AASREL12, AASPERF07).</li>
+<li>Set the reader minimum ACU equal to or lower than the writer minimum ACU.</li>
+<li>Review reader utilization monthly. Query CloudWatch for <code>ServerlessDatabaseCapacity</code> on each reader over the past 30 days. If any reader consistently stays at minimum ACU with negligible query activity, remove it.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit the number of readers in each cluster against documented read-availability requirements. If any reader has no defined purpose, remove it to reduce cost.</li>
+<li>For non-production clusters, remove dedicated readers and route all traffic to the writer.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASCOST10: Serverless v2 vs. Provisioned Cost Comparison</span><span class="badge badge-low">Low</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Has the team compared the total cost of Serverless v2 against provisioned Aurora for the workload's traffic pattern?</p>
+<p>Serverless v2 is not cheaper for all workloads. A right-sized provisioned instance with Reserved Instance pricing costs less for workloads with steady, predictable traffic. Serverless v2 is more cost-effective for workloads with a peak-to-trough ratio above 2:1 or extended idle periods.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Calculate the monthly Serverless v2 cost from actual <code>ServerlessDatabaseCapacity</code> CloudWatch data: average ACU × hours × per-ACU-hour price. Compare against the provisioned instance-hour cost for an equivalent peak capacity instance, both at on-demand rates and with Reserved Instance pricing.</li>
+<li>For workloads with a peak-to-trough ratio below 1.5:1 and no idle periods, provisioned with Reserved Instances is likely cheaper. For workloads with a ratio above 3:1 or extended idle periods, Serverless v2 is likely cheaper.</li>
+<li>Re-evaluate annually or after major workload shifts (for example, a 2x or greater change in peak ACU consumption).</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Export 90 days of <code>ServerlessDatabaseCapacity</code> data. Calculate the average, p50, p95, and peak ACU. Map the peak ACU to the equivalent provisioned instance type and compare monthly costs.</li>
+<li>If provisioned is cheaper, plan a migration with blue/green deployment. If Serverless v2 is cheaper, document the analysis so the decision is not revisited unless new data justifies it.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASCOST11: Global Database Cross-Region Cost</span><span class="badge badge-medium">Medium</span><span class="tier-label">Workload-Specific [Global Database]</span></summary>
+<div class="card-body">
+<p>If the workload uses Aurora Global Database: Are the cross-region replication costs and secondary cluster ACU costs included in the total cost of ownership calculation?</p>
+<p>Secondary clusters incur ACU-hour, storage, and cross-region data transfer charges for the replication stream. A secondary cluster with the same ACU range as the primary doubles the compute cost.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Set the secondary cluster's minimum ACU to the lowest value that keeps replication lag within the RPO target. The secondary does not need to match the primary's minimum ACU unless it also serves read traffic (AASPERF13).</li>
+<li>Monitor <code>AuroraGlobalDBReplicationLag</code> on the secondary. If lag stays below half the RPO target at low ACU, the secondary's minimum can be reduced further.</li>
+<li>Include cross-region data transfer charges in the cost model. For write-heavy workloads, data transfer charges can exceed ACU costs. Use the AWS Pricing Calculator to estimate this cost before deploying Global Database.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Calculate the monthly cost of each secondary cluster (ACU-hours + storage + data transfer) and add it to the Global Database total cost of ownership. Compare against the cost of alternative DR strategies.</li>
+<li>If the secondary cluster serves only as a DR standby, reduce its minimum ACU to the lowest level that maintains acceptable replication lag.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASCOST12: RDS Proxy Cost-Benefit Analysis</span><span class="badge badge-low">Low</span><span class="tier-label">Workload-Specific [RDS Proxy]</span></summary>
+<div class="card-body">
+<p>If the workload uses RDS Proxy: Has the team verified that the proxy cost is justified by the connection management benefits it provides?</p>
+<p>RDS Proxy charges per vCPU-hour of the associated Aurora cluster. For workloads that already manage connections well and do not experience connection storms, RDS Proxy adds cost but delivers no connection management benefit.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Calculate the monthly RDS Proxy cost based on the cluster's average vCPU consumption. Compare this against the operational cost of managing connection issues.</li>
+<li>If the workload does not use Lambda, does not experience connection storms, and the application-side pool is well-configured (AASPERF04), remove the proxy to save cost.</li>
+<li>Monitor the <code>ClientConnections</code> to <code>DatabaseConnections</code> ratio on the proxy. A ratio of 10:1 confirms effective multiplexing. A ratio near 1:1 indicates the proxy provides minimal value.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Pull the RDS Proxy cost from the last 3 billing cycles. If it exceeds 15% of total Aurora spend and the multiplexing ratio is near 1:1, evaluate removing the proxy.</li>
+<li>For workloads where the proxy is justified, set the proxy target group to use the minimum number of connections needed.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASCOST13: Data API Cost Model Awareness</span><span class="badge badge-low">Low</span><span class="tier-label">Workload-Specific [Data API]</span></summary>
+<div class="card-body">
+<p>If the workload uses the Data API: Does the team understand the per-request pricing model and its cost implications at different query volumes?</p>
+<p>The Data API charges per API request on top of the underlying Aurora ACU-hour charges. For high-volume workloads (millions of requests per day), the per-request cost can exceed the cost savings from eliminating connection management infrastructure.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Calculate the monthly Data API request cost based on current request volume. Compare against the cost of RDS Proxy or application-side connection pooling for the same query volume.</li>
+<li>Use the Data API for workloads with fewer than 100 requests per second. Above this threshold, persistent connections with connection pooling are typically more cost-effective.</li>
+<li>Batch multiple SQL statements into a single <code>BatchExecuteStatement</code> API call where possible. Each batch counts as a single API request, reducing per-request charges for bulk operations.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Monitor Data API request volume using CloudWatch metrics. If monthly request volume exceeds the break-even point with persistent connections, evaluate migrating high-volume paths to direct connections.</li>
+<li>Review Data API usage patterns for opportunities to batch requests.</li>
+</ul>
+</div>
+</details>
+
+<h3>Anti-Patterns</h3>
+<ul class="antipattern-list">
+<li><strong>Minimum ACU set higher than measured requirements.</strong> Every ACU above the required minimum incurs charges at all times. A minimum of 8 ACU costs 16x more during idle than a minimum of 0.5 ACU (AASCOST02).</li>
+<li><strong>Non-production clusters running continuously with positive minimum ACU.</strong> Dev and test clusters active 10 hours a day pay for 118 idle hours per week if they cannot scale to zero (AASCOST04).</li>
+<li><strong>Using snapshot-restore for dev/test environment provisioning.</strong> Snapshot-restore copies all data to new storage immediately. Aurora cloning uses copy-on-write and incurs near-zero storage cost until the clone diverges (AASCOST08).</li>
+<li><strong>Never comparing Serverless v2 cost against provisioned.</strong> Workloads with steady, predictable traffic cost less on right-sized provisioned instances with Reserved Instance pricing (AASCOST10).</li>
+<li><strong>Ignoring I/O costs on Standard storage.</strong> On Standard storage, I/O charges appear as a separate billing line item. For I/O-heavy workloads, I/O can exceed 40% of the total Aurora bill (AASCOST05).</li>
+<li><strong>Global Database secondary cluster sized identically to primary for standby-only use.</strong> A standby-only secondary needs enough capacity to keep replication lag within the RPO target, which is lower than for a primary (AASCOST11).</li>
+</ul>
+</section>
+
+<!-- PILLAR 06: SUSTAINABILITY -->
+<section class="pillar-section" id="pillar-06">
+<h2>Pillar 6: Sustainability</h2>
+<p>Core sub-domains cover region selection for renewable energy, Graviton-based ACU efficiency, demand-aligned auto-scaling, and scale-to-zero for idle-period suspension. Additional sub-domains cover query optimization to reduce I/O and compute consumption, backup and snapshot lifecycle management, reader instance right-sizing, I/O-Optimized storage for I/O efficiency, data retention and cleanup, and connection efficiency.</p>
+
+<details class="question-card" open>
+<summary><span class="q-title">AASSUS01: Region Selection for Renewable Energy</span><span class="badge badge-low">Low</span><span class="tier-label">Workload-Specific [sustainability-focused]</span></summary>
+<div class="card-body">
+<p>Is the Aurora cluster deployed in an AWS region with a higher renewable energy commitment, where latency and data residency requirements allow?</p>
+<p>AWS publishes sustainability data by region, including the percentage of energy sourced from renewables. Selecting a region with a higher renewable energy mix reduces the workload's carbon footprint without architecture changes. This question applies to teams with flexibility in region choice and to new deployments.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Review AWS sustainability data when selecting a region for new Aurora clusters. Prefer regions with higher renewable energy percentages when latency and compliance requirements allow.</li>
+<li>For multi-region deployments using Aurora Global Database, evaluate whether the secondary region can be placed in a region with a higher renewable energy commitment, since the secondary typically has fewer latency constraints than the primary (AASREL10).</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Document the latency and data residency constraints that determine region selection for the workload. If no constraint prevents choosing a greener region, plan a migration.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASSUS02: Graviton-Based ACU Efficiency</span><span class="badge badge-low">Low</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is the team aware that Aurora Serverless v2 ACUs run on Graviton processors, and are workloads migrated from provisioned x86 instances benefiting from this efficiency?</p>
+<p>Serverless v2 runs on AWS Graviton processors, which deliver higher performance per watt than x86 alternatives. Teams migrating from provisioned Aurora on x86 instance families (db.r6i, db.m6i) to Serverless v2 gain the Graviton efficiency automatically.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Use Aurora Serverless v2 for workloads with variable traffic patterns. The Graviton-based ACU provides better performance per watt than x86 provisioned instances, and auto-scaling further reduces energy consumption during low-traffic periods.</li>
+<li>For workloads that remain on provisioned Aurora, use Graviton-based instance families (db.r7g, db.r8g) rather than x86 families (db.r6i, db.m6i).</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Inventory all Aurora clusters. Identify provisioned clusters running on x86 instance types. Evaluate migration to Serverless v2 or to Graviton-based provisioned instances.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASSUS03: Demand-Aligned Auto-Scaling</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is the ACU range configured so the cluster scales down to minimum ACU during low-traffic periods, rather than holding excess capacity?</p>
+<p>Serverless v2 reduces energy consumption only when the cluster scales down during low-demand periods. If the minimum ACU is set too high, the cluster holds idle capacity that consumes energy but serves no queries. If the maximum ACU is too low, the cluster spends more time at elevated CPU, consuming more energy per query than if it had scaled higher and completed the work faster.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Set the minimum ACU to the lowest value that meets cold-start latency requirements (AASCOST02). Every ACU above the required minimum consumes energy at all times, regardless of query activity.</li>
+<li>Monitor <code>ServerlessDatabaseCapacity</code> to verify that the cluster scales down during off-peak hours. If the metric stays elevated during known low-traffic periods, investigate whether connection pools or background jobs are preventing scale-down.</li>
+<li>Ensure application connection pools release idle connections so the cluster can scale down. Persistent idle connections prevent scale-down even when no queries are running (AASPERF04).</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Review the <code>ServerlessDatabaseCapacity</code> metric over a 7-day period. Identify periods where the cluster stayed at elevated capacity with no active queries. Investigate whether idle connections, cron jobs, or monitoring queries are preventing scale-down.</li>
+<li>Reduce the minimum ACU if the p5 consumption is consistently at the minimum and cold-start latency is acceptable (AASCOST02).</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASSUS04: Scale-to-Zero for Idle Compute Reduction</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Are non-production clusters configured with scale-to-zero (0 ACU minimum) so they consume no compute energy during idle periods?</p>
+<p>Scale-to-zero pauses cluster compute entirely after a configurable idle timeout. For development, staging, and QA clusters active 10 hours per day on a 5-day week, scale-to-zero reduces compute energy by 70%. This reduction compares to a cluster running continuously at minimum ACU.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Set the minimum ACU to 0 on all non-production clusters. Configure the idle timeout to match the team's work patterns (AASCOST04).</li>
+<li>For production clusters with genuine extended idle periods, evaluate scale-to-zero if a 15-second resume delay is acceptable. Set client timeouts above 15 seconds. If idle for more than 24 hours, set timeouts to 30 seconds or more for the deeper sleep resume path.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Inventory all non-production Serverless v2 clusters. Enable scale-to-zero on any with minimum ACU above 0 and no documented reason to stay warm.</li>
+<li>Monitor the frequency of scale-to-zero events. A cluster that never pauses despite being configured for scale-to-zero may have persistent connections preventing the idle timeout from triggering (AASSUS03).</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASSUS05: Query and Index Optimization for Resource Efficiency</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Are the most resource-intensive queries tuned with targeted indexes to minimize the compute and I/O consumed per transaction?</p>
+<p>A query that performs a full table scan reads every row, consuming more ACU and I/O than the same query served by an index lookup. Query optimization reduces ACU consumption and energy use. The query and index optimization practices in AASPERF03 apply here.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Use Database Insights (AASPERF02) to identify the top SQL statements by ACU consumption. Tune the top 5 statements with targeted indexes before addressing lower-ranked queries.</li>
+<li>Run <code>EXPLAIN ANALYZE</code> on high-ACU queries to identify sequential scans, inefficient joins, and sort operations that spill to disk (AASPERF03).</li>
+<li>Remove unused indexes. Each index increases write amplification (every INSERT, UPDATE, and DELETE must update all indexes), consuming extra I/O and compute on every write operation.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Measure the average <code>ServerlessDatabaseCapacity</code> before and after optimizing the top 5 queries. A reduction in average ACU confirms that the optimization reduced energy consumption.</li>
+<li>Schedule quarterly query optimization reviews. Correlate the Database Insights top SQL list with the average ACU trend to prioritize optimization work by expected ACU reduction.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASSUS06: Backup and Snapshot Lifecycle Management</span><span class="badge badge-low">Low</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Are backup retention periods and manual snapshots managed to avoid storing data beyond the required recovery window?</p>
+<p>Automated backups and manual snapshots consume storage in Amazon S3. The storage layer maintains backup data with continuous replication for durability. Backup data beyond the required recovery window provides no operational value but still consumes storage energy. Manual snapshots persist until explicitly deleted and can accumulate indefinitely.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Set the automated backup retention period to match the workload's RPO requirement. Do not exceed the required retention (AASCOST07).</li>
+<li>Audit manual snapshots quarterly. Delete snapshots older than the workload's retention requirement or created for one-time purposes.</li>
+<li>For non-production clusters, set backup retention to 1 day. Dev/test environments do not need multi-day PITR capability.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>List all manual snapshots with <code>aws rds describe-db-cluster-snapshots --snapshot-type manual</code>. Delete snapshots older than the retention requirement.</li>
+<li>Automate manual snapshot cleanup with a scheduled Lambda function that deletes snapshots older than a configurable age.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASSUS07: Reader Instance Right-Sizing for Sustainability</span><span class="badge badge-low">Low</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Are reader instances scaled to match actual read demand, rather than running excess readers during low-traffic periods?</p>
+<p>Each Serverless v2 reader consumes ACU independently. Dynamic reader addition and removal is unavailable on Serverless v2. Every pre-created reader is a permanent energy commitment at its minimum ACU.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Pre-create only the number of readers required for read-availability and failover objectives (AASPERF07, AASREL12).</li>
+<li>Set reader minimum ACU to the lowest value that avoids cold-start latency for the read workload. Readers do not need the same minimum ACU as the writer unless they serve the same query mix (AASCOST09).</li>
+<li>For non-production clusters, remove dedicated readers entirely. Route all traffic to the writer. Add readers only during load testing (AASCOST09).</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Review <code>ServerlessDatabaseCapacity</code> per reader over the past 30 days. If any reader consistently stays at minimum ACU with negligible query activity, remove it to stop the idle energy consumption.</li>
+<li>Audit each reader against its documented purpose (failover target, read separation, analytics offload). If no purpose is documented, remove it.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASSUS08: I/O-Optimized Storage for I/O Efficiency</span><span class="badge badge-low">Low</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is I/O-Optimized storage evaluated to remove the cost-driven need for I/O-avoidance workarounds that add architectural components and increase total resource consumption?</p>
+<p>On Standard storage, workloads may include caching layers, denormalized data, or restructured queries added solely to reduce I/O charges. These workarounds add architectural components that increase total compute footprint. I/O-Optimized storage removes the per-I/O charge that drives these workarounds.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Evaluate I/O-Optimized storage for workloads where I/O cost avoidance has driven architectural complexity (AASCOST05, AASPERF06). If switching to I/O-Optimized allows simplifying the architecture (for example, removing a caching layer), the sustainability benefit increases because fewer running components consume less total energy.</li>
+<li>After switching to I/O-Optimized, review whether I/O-avoidance caching layers or denormalization patterns can be removed. Document the decision and the expected reduction in system complexity.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Identify architectural components that exist primarily to reduce Aurora I/O costs (for example, read-through caches, materialized views refreshed on a schedule). Calculate the energy cost of running those components vs. the I/O cost savings they provide on Standard storage.</li>
+<li>If I/O-Optimized makes those components unnecessary, plan their removal as a sustainability improvement.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASSUS09: Data Retention and Cleanup</span><span class="badge badge-medium">Medium</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Is application data that has exceeded its retention requirement deleted or archived to reduce ongoing storage energy consumption?</p>
+<p>Aurora storage consumes energy for replication (6 copies across 3 AZs), backup maintenance, and I/O operations. Data kept in the database beyond its required retention period consumes that energy with no operational benefit. Unlike log systems with automatic expiry policies, relational databases require explicit application-level data deletion or archival.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Define retention policies for each table or data domain. Implement scheduled cleanup jobs (for example, a Lambda function or database event scheduler) that delete or archive rows past the retention period.</li>
+<li>For data that must be retained for compliance but is never queried, archive it to Amazon S3 (via <code>SELECT INTO OUTFILE S3</code> for MySQL or <code>aws_s3.query_export_to_s3</code> for PostgreSQL) and delete from Aurora. S3 storage is more energy-efficient for cold data than Aurora's 6-copy replicated storage.</li>
+<li>Monitor table sizes over time. A table that grows monotonically while business data volume stays flat indicates missing cleanup logic.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Audit the largest tables by row count and storage size. For each table, confirm that a retention policy exists and that cleanup jobs are running on schedule.</li>
+<li>For tables that have no retention policy, work with the application team to define retention requirements. Implement cleanup jobs for tables where data older than the retention period has no operational value.</li>
+</ul>
+</div>
+</details>
+
+<details class="question-card">
+<summary><span class="q-title">AASSUS10: Connection Efficiency</span><span class="badge badge-low">Low</span><span class="tier-label">Core</span></summary>
+<div class="card-body">
+<p>Are database connections managed efficiently to minimize the compute overhead of idle connections and connection churn?</p>
+<p>Idle connections hold memory but serve no queries, preventing the cluster from scaling down. Connection churn (repeatedly opening and closing connections) consumes CPU cycles on handshake processing. Both patterns increase average ACU consumption beyond what the query workload requires.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>Configure a 5-minute idle timeout in the application connection pool to release idle connections and allow the cluster to scale down (AASPERF04).</li>
+<li>For Lambda-based workloads, use RDS Proxy to multiplex connections (AASPERF11). RDS Proxy removes per-invocation connection overhead and reduces total connection count.</li>
+<li>Monitor <code>DatabaseConnections</code> in CloudWatch. If the connection count stays high during known low-traffic periods, investigate which clients are holding idle connections.</li>
+</ul>
+<h4>Improvement Plan</h4>
+<ul>
+<li>Correlate <code>DatabaseConnections</code> with <code>ServerlessDatabaseCapacity</code> over a 7-day period. If connections remain high while query throughput drops, idle connections are preventing scale-down. Configure shorter idle timeouts in the application connection pool.</li>
+<li>For workloads where multiple microservices connect to the same cluster, evaluate whether RDS Proxy or a shared connection pool reduces total connection count and enables better scale-down behavior.</li>
+</ul>
+</div>
+</details>
+
+<h3>Anti-Patterns</h3>
+<ul class="antipattern-list">
+<li><strong>Non-production clusters running continuously, never pausing to conserve compute.</strong> Dev, staging, and QA clusters active 10 hours a day consume energy for 14 idle hours per day if they cannot pause. Enable scale-to-zero (AASSUS04).</li>
+<li><strong>Minimum ACU set higher than the workload requires.</strong> Excess minimum ACU consumes energy at all times, whether queries are flowing or not (AASSUS03, AASCOST02).</li>
+<li><strong>Idle database connections preventing cluster scale-down.</strong> Applications that hold open connections but send no queries signal to the cluster that capacity is needed. Configure connection pool idle timeouts (AASSUS10).</li>
+<li><strong>Retaining manual snapshots indefinitely.</strong> Manual snapshots persist until deleted and accumulate storage that consumes energy for replication and durability. Delete snapshots that are no longer needed for recovery (AASSUS06).</li>
+<li><strong>Running multiple readers with high minimum ACU during off-peak hours.</strong> Each reader consumes ACU independently. Remove readers with no documented purpose and set the remaining reader minimum ACU to the lowest acceptable value (AASSUS07).</li>
+<li><strong>Never optimizing high-ACU queries.</strong> A frequently executed inefficient query can account for a disproportionate share of total ACU consumption. Optimizing it with a proper index reduces average ACU consumption and total energy use (AASSUS05).</li>
+</ul>
+</section>
+
+<!-- GLOSSARY -->
+<section class="section" id="glossary">
+<h2>Glossary</h2>
+<table class="glossary-table">
+<thead><tr><th>Term</th><th>Definition</th></tr></thead>
+<tbody>
+<tr><td>ACU</td><td>Aurora Capacity Unit. The unit of compute capacity for Aurora Serverless v2. Each ACU provides approximately 2 GiB of memory and proportional CPU and network resources. Serverless v2 scales in 0.5 ACU increments within the configured minimum and maximum bounds.</td></tr>
+<tr><td>AAS</td><td>Average Active Sessions. The database load metric reported by Database Insights. AAS measures the number of sessions actively executing or waiting at a given moment, broken down by wait event, SQL statement, user, and host.</td></tr>
+<tr><td>DAS</td><td>Database Activity Streams. A provisioned Aurora feature that provides a tamper-resistant, near-real-time audit trail of all database activity. Unavailable on Serverless v2.</td></tr>
+<tr><td>Database Insights</td><td>The successor to Performance Insights, consolidated under the CloudWatch console. Provides fleet-level monitoring, lock analysis, execution plan capture, slow SQL tracking, and AAS-based load metrics. Standard Mode is free with 7-day retention; Advanced Mode adds longer retention and is paid.</td></tr>
+<tr><td>PITR</td><td>Point-in-Time Recovery. Restores a database cluster to any second within the automated backup retention window by replaying transaction logs on top of the most recent automated snapshot.</td></tr>
+<tr><td>RDS Proxy</td><td>A fully managed, highly available database proxy that pools and shares database connections, reducing connection overhead and improving application resilience to database failovers.</td></tr>
+<tr><td>RPO</td><td>Recovery Point Objective. The maximum acceptable amount of data loss measured in time. An RPO of 1 second means the workload can tolerate losing at most 1 second of committed transactions.</td></tr>
+<tr><td>RTO</td><td>Recovery Time Objective. The maximum acceptable time to restore the database to an operational state after a failure.</td></tr>
+<tr><td>Scale-to-zero</td><td>A feature of Aurora Serverless v2 where setting the minimum ACU to 0 allows the cluster to pause compute after an idle timeout. While paused, no ACU charges accrue; only storage charges continue.</td></tr>
+<tr><td>ServerlessDatabaseCapacity</td><td>A CloudWatch metric in the <code>AWS/RDS</code> namespace that reports the current ACU allocation for a single Aurora Serverless v2 DB instance. Unlike <code>CPUUtilization</code>, this metric is absolute, not a percentage, making it suitable for ceiling proximity alarms.</td></tr>
+<tr><td>I/O-Optimized storage</td><td>An Aurora storage configuration (aurora-iopt1) that includes all I/O costs in the per-GiB-month storage price, removing per-I/O charges. Beneficial for workloads where I/O costs exceed 25% of total Aurora spend.</td></tr>
+<tr><td>Aurora Global Database</td><td>An Aurora feature that replicates data from a primary region to up to five secondary regions with replication lag under one second. Supports both managed planned failover (zero data loss) and unplanned failover (detach and promote).</td></tr>
+<tr><td>Blue/Green Deployment</td><td>An Amazon RDS feature that creates a synchronized staging environment (green) running a new engine version or configuration. After validation, the switchover completes in under a minute, and rollback is immediate if issues arise.</td></tr>
+<tr><td>pgaudit</td><td>A PostgreSQL extension available on Aurora PostgreSQL that provides detailed logging of SQL statement and connection activity. The primary data-plane audit mechanism for compliance workloads on Serverless v2, in the absence of Database Activity Streams.</td></tr>
+<tr><td>max_connections</td><td>The maximum number of simultaneous client connections a DB instance accepts. In Aurora Serverless v2, this value is constant within the ACU range, derived from the configured maximum ACU. It changes only when the maximum ACU setting is modified and the instance is rebooted.</td></tr>
+</tbody>
+</table>
+</section>
+
+<!-- SOURCES -->
+<section class="section" id="sources">
+<h2>Sources</h2>
+
+<div class="sources-pillar">
+<h3>Aurora Serverless v2 Core Documentation</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.html" target="_blank" rel="noopener noreferrer">Amazon Aurora Serverless v2</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.setting-capacity.html" target="_blank" rel="noopener noreferrer">Aurora Serverless v2 capacity and scaling</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.requirements.html" target="_blank" rel="noopener noreferrer">Aurora Serverless v2 requirements and limitations</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2-auto-pause.html" target="_blank" rel="noopener noreferrer">Aurora Serverless v2 auto-pause (scale-to-zero)</a></li>
+</ul>
+</div>
+
+<div class="sources-pillar">
+<h3>Monitoring and Observability</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/MonitoringAurora.html" target="_blank" rel="noopener noreferrer">Monitoring Amazon Aurora metrics with Amazon CloudWatch</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_DatabaseInsights.html" target="_blank" rel="noopener noreferrer">Amazon CloudWatch Database Insights</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_Monitoring.OS.html" target="_blank" rel="noopener noreferrer">Enhanced Monitoring for Amazon Aurora</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_Events.html" target="_blank" rel="noopener noreferrer">Working with Amazon RDS event notification</a></li>
+</ul>
+</div>
+
+<div class="sources-pillar">
+<h3>Security</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Overview.Encryption.html" target="_blank" rel="noopener noreferrer">Encrypting Amazon Aurora resources</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/UsingWithRDS.SSL.html" target="_blank" rel="noopener noreferrer">Using SSL/TLS to encrypt a connection to a DB cluster</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/UsingWithRDS.IAMDBAuth.html" target="_blank" rel="noopener noreferrer">IAM database authentication for Aurora</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/rds-secrets-manager.html" target="_blank" rel="noopener noreferrer">Managing the master user password with Secrets Manager</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/logging-using-cloudtrail.html" target="_blank" rel="noopener noreferrer">Logging Amazon RDS API calls with CloudTrail</a></li>
+</ul>
+</div>
+
+<div class="sources-pillar">
+<h3>Reliability and High Availability</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Concepts.AuroraHighAvailability.html" target="_blank" rel="noopener noreferrer">High availability for Amazon Aurora</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/BackupRestoreAurora.html" target="_blank" rel="noopener noreferrer">Backing up and restoring an Aurora DB cluster</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-pitr.html" target="_blank" rel="noopener noreferrer">Restoring a DB cluster to a specified time</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/rds-proxy.html" target="_blank" rel="noopener noreferrer">Using Amazon RDS Proxy</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html" target="_blank" rel="noopener noreferrer">Aurora Global Database</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraMySQL.Managing.Backtrack.html" target="_blank" rel="noopener noreferrer">Aurora MySQL Backtracking</a></li>
+</ul>
+</div>
+
+<div class="sources-pillar">
+<h3>Performance and Cost</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.StorageReliability.html" target="_blank" rel="noopener noreferrer">Aurora I/O-Optimized storage</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Managing.Clone.html" target="_blank" rel="noopener noreferrer">Aurora cloning</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.BestPractices.html" target="_blank" rel="noopener noreferrer">Best practices with Amazon Aurora</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.Endpoints.html" target="_blank" rel="noopener noreferrer">Aurora connection endpoints</a></li>
+<li><a href="https://aws.amazon.com/rds/aurora/pricing/" target="_blank" rel="noopener noreferrer">Amazon Aurora pricing</a></li>
+</ul>
+</div>
+
+<div class="sources-pillar">
+<h3>Operations and Lifecycle</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/blue-green-deployments.html" target="_blank" rel="noopener noreferrer">Using Amazon RDS Blue/Green Deployments for database updates</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_WorkingWithParamGroups.html" target="_blank" rel="noopener noreferrer">Working with parameter groups for Amazon Aurora</a></li>
+<li><a href="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-rds-dbcluster.html" target="_blank" rel="noopener noreferrer">AWS CloudFormation Aurora resource reference</a></li>
+<li><a href="https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/welcome.html" target="_blank" rel="noopener noreferrer">AWS Well-Architected Framework: Operational Excellence Pillar</a></li>
+<li><a href="https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html" target="_blank" rel="noopener noreferrer">AWS Well-Architected Framework: Reliability Pillar</a></li>
+</ul>
+</div>
+</section>
+
+</main>
+
+<script>
+// Hamburger toggle
+document.getElementById('hamburger').addEventListener('click', function() {
+  document.getElementById('sidebar').classList.toggle('open');
+});
+
+// Active nav link on scroll
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('#sidebar nav a');
+
+const observer = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting) {
+      navLinks.forEach(function(link) { link.classList.remove('active'); });
+      const active = document.querySelector('#sidebar nav a[href="#' + entry.target.id + '"]');
+      if (active) active.classList.add('active');
+    }
+  });
+}, { rootMargin: '-20% 0px -75% 0px' });
+
+sections.forEach(function(section) { observer.observe(section); });
+</script>
+</body>
+</html>
